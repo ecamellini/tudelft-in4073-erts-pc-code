@@ -5,8 +5,7 @@
  *      Author: eric
  */
 #include <fcntl.h>
-
-#define USB "/dev/ttyUSB0"
+#include <protocol.h>
 int fd;
 
 void open_serial(){
