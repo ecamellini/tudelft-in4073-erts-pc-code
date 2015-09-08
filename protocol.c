@@ -12,7 +12,7 @@
 #include "protocol.h"
 
 int fd;
-int8_t sequence_number = (int8_t) 0;
+//int8_t sequence_number = (int8_t) 0;
 
 void open_fpga(){
 	//fd = open(USB, O_RDWR); //Fpga serial communication
@@ -38,10 +38,10 @@ PayloadCommand *new_payload_command(int16_t lift, int16_t roll, int16_t pitch, i
 }
 
 Message *send_message(int8_t type, void *payload){
-		sequence_number++;
+		//sequence_number++;
 		//Message *m = (Message *) malloc(sizeof(Message));
 		write(fd, SEPARATOR, 1);
-		write(fd, &sequence_number, 1);
+		//write(fd, &sequence_number, 1);
 		write(fd, type, sizeof(type));
 		if(type == MESSAGE_COMMAND)
 			write(fd, (PayloadCommand *) payload, sizeof(PayloadCommand));
@@ -56,6 +56,13 @@ int main(int argc, char** argv){
 	//write(fd, c, strlen(c));
 	open_fpga();
 	PayloadCommand *p = new_payload_command(100,200,300,400);
+	send_message(MESSAGE_COMMAND, p);
+	p = new_payload_command(200,300,400,500);
+	send_message(MESSAGE_COMMAND, p);
+	p = new_payload_command(1030,2020,3021,400);
+	//write(fd, m, sizeof(PayloadCommand));
+	send_message(MESSAGE_COMMAND, p);
+	p = new_payload_command(1001,500,400,400);
 	//write(fd, m, sizeof(PayloadCommand));
 	send_message(MESSAGE_COMMAND, p);
 	close_fpga();

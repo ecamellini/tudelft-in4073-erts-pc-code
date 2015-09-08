@@ -12,7 +12,7 @@
 
 typedef struct {
   //int8_t separator;
-  int8_t sequence_number;
+  //int8_t sequence_number;
   int8_t msg_id;
   void *payload;
   int8_t check;
