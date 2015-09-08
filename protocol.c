@@ -2,82 +2,19 @@
  * protocol.c
  *
  *  Created on: Sep 4, 2015
- *      Author: eric
+ *      Author: Eric Camellini
  */
 #include <fcntl.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include <termios.h>
 #include "protocol.h"
 //int8_t sequence_number = (int8_t) 0;
 
-/*------------------------------------------------------------
- * Communication setup
- *------------------------------------------------------------
- */
-int fd;
-struct termios 	savetty;
+int payload_size[2] = {0, 8};
 
-void	term_initio()
-{
-	struct termios tty;
-
-	tcgetattr(0, &savetty);
-	tcgetattr(0, &tty);
-
-	tty.c_lflag &= ~(ECHO|ECHONL|ICANON|IEXTEN);
-	tty.c_cc[VTIME] = 0;
-	tty.c_cc[VMIN] = 0;
-
-	tcsetattr(0, TCSADRAIN, &tty);
+int get_payload_size(int8_t msg_type){
+	return payload_size[msg_type];
 }
-
-void	term_exitio()
-{
-	tcsetattr(0, TCSADRAIN, &savetty);
-}
-
-void open_fpga(){
-	struct termios	tty;
-	//fd = open(USB, O_RDWR | O_NOCTTY); //Fpga serial communication
-	fd = 1; //Test using stdout
-	if(fd >= 0)
-		printf("Fpga communication successfully opened.\n");
-	else{
-		printf("Communication error");
-		exit(1);
-	}
-
-	tcgetattr(fd, &tty);
-
-	tty.c_iflag = IGNBRK; /* ignore break condition */
-	tty.c_oflag = 0;
-	tty.c_lflag = 0;
-
-	tty.c_cflag = (tty.c_cflag & ~CSIZE) | CS8; /* 8 bits-per-character */
-	tty.c_cflag |= CLOCAL | CREAD;
-	cfsetospeed(&tty, B115200);
-	cfsetispeed(&tty, B115200);
-
-	tty.c_cc[VMIN]  = 0;
-	tty.c_cc[VTIME] = 0;
-
-	tty.c_iflag &= ~(IXON|IXOFF|IXANY);
-
-	tcsetattr (fd, TCSANOW, &tty); /* non-canonical */
-
-	tcflush(fd, TCIOFLUSH); /* flush I/O buffer */
-}
-
-void close_fpga(){
-	close(fd);
-}
-
-/*------------------------------------------------------------
- * Message handling
- *------------------------------------------------------------
- */
-
 PayloadCommand *new_payload_command(int16_t lift, int16_t roll, int16_t pitch, int16_t yaw){
 	PayloadCommand *m = (PayloadCommand *) malloc(sizeof(PayloadCommand));
 	m->lift = lift;
@@ -85,13 +22,6 @@ PayloadCommand *new_payload_command(int16_t lift, int16_t roll, int16_t pitch, i
 	m->pitch = pitch;
 	m->yaw = yaw;
 	return m;
-}
-
-void send_message(Message *m){
-		write(fd, SEPARATOR, 1);
-		write(fd, m->type, sizeof(m->type));
-		write(fd, m->payload, payload_size[m->type]);
-		write(fd, m->check, 1);
 }
 
 //http://www.linuxquestions.org/questions/programming-9/calculating-checksum-of-a-structure-275434/
@@ -126,10 +56,11 @@ void dump_msg(Message *m){
   printf("\n");
 }
 
+
 /*------------------------------------------------------------
  * Test main
  *------------------------------------------------------------
- */
+
 
 int main(int argc, char** argv){
 	term_initio();
@@ -147,3 +78,4 @@ int main(int argc, char** argv){
 	term_exitio();
 	close_fpga();
 }
+*/
