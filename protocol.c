@@ -7,16 +7,39 @@
 #include <fcntl.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include <string.h>
-
+#include <termios.h>
 #include "protocol.h"
-#include "message.h"
-
-int fd;
 //int8_t sequence_number = (int8_t) 0;
 
+/*------------------------------------------------------------
+ * Communication setup
+ *------------------------------------------------------------
+ */
+int fd;
+struct termios 	savetty;
+
+void	term_initio()
+{
+	struct termios tty;
+
+	tcgetattr(0, &savetty);
+	tcgetattr(0, &tty);
+
+	tty.c_lflag &= ~(ECHO|ECHONL|ICANON|IEXTEN);
+	tty.c_cc[VTIME] = 0;
+	tty.c_cc[VMIN] = 0;
+
+	tcsetattr(0, TCSADRAIN, &tty);
+}
+
+void	term_exitio()
+{
+	tcsetattr(0, TCSADRAIN, &savetty);
+}
+
 void open_fpga(){
-	//fd = open(USB, O_RDWR); //Fpga serial communication
+	struct termios	tty;
+	//fd = open(USB, O_RDWR | O_NOCTTY); //Fpga serial communication
 	fd = 1; //Test using stdout
 	if(fd >= 0)
 		printf("Fpga communication successfully opened.\n");
@@ -24,11 +47,36 @@ void open_fpga(){
 		printf("Communication error");
 		exit(1);
 	}
+
+	tcgetattr(fd, &tty);
+
+	tty.c_iflag = IGNBRK; /* ignore break condition */
+	tty.c_oflag = 0;
+	tty.c_lflag = 0;
+
+	tty.c_cflag = (tty.c_cflag & ~CSIZE) | CS8; /* 8 bits-per-character */
+	tty.c_cflag |= CLOCAL | CREAD;
+	cfsetospeed(&tty, B115200);
+	cfsetispeed(&tty, B115200);
+
+	tty.c_cc[VMIN]  = 0;
+	tty.c_cc[VTIME] = 0;
+
+	tty.c_iflag &= ~(IXON|IXOFF|IXANY);
+
+	tcsetattr (fd, TCSANOW, &tty); /* non-canonical */
+
+	tcflush(fd, TCIOFLUSH); /* flush I/O buffer */
 }
 
 void close_fpga(){
 	close(fd);
 }
+
+/*------------------------------------------------------------
+ * Message handling
+ *------------------------------------------------------------
+ */
 
 PayloadCommand *new_payload_command(int16_t lift, int16_t roll, int16_t pitch, int16_t yaw){
 	PayloadCommand *m = (PayloadCommand *) malloc(sizeof(PayloadCommand));
@@ -78,14 +126,24 @@ void dump_msg(Message *m){
   printf("\n");
 }
 
-//Test main
+/*------------------------------------------------------------
+ * Test main
+ *------------------------------------------------------------
+ */
+
 int main(int argc, char** argv){
-	//char *c = "Test string message.\n";
-	//write(fd, c, strlen(c));
+	term_initio();
 	open_fpga();
-	PayloadCommand *p = new_payload_command(3130,2021,3010,1400);
-	Message *m = new_message(MESSAGE_COMMAND, p);
-	dump_msg(m);
-	send_message(m);
+
+	while (getchar() != 27) {
+		if(getchar() == 'm'){
+			PayloadCommand *p = new_payload_command(3130,2021,3010,1400);
+			Message *m = new_message(MESSAGE_COMMAND, p);
+			dump_msg(m);
+			send_message(m);
+		}
+	}
+
+	term_exitio();
 	close_fpga();
 }
