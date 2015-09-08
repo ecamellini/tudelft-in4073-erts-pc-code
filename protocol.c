@@ -5,16 +5,32 @@
  *      Author: eric
  */
 #include <fcntl.h>
-#include <protocol.h>
+#include <stdlib.h>
+#include <stdio.h>
+
+#include "protocol.h"
+#include "main.h"
+
 int fd;
 
-void open_serial(){
-	fd = open(USB, O_RDWR);
+void open_fpga(){
+	//fd = open(USB, O_RDWR); //Fpga serial communication
+	fd = 1; //Test using stdout
+	if(fd >= 0)
+		printf("Fpga communication successfully opened.\n");
+	else{
+		printf("Communication error");
+		exit(1);
+	}
+}
+
+void close_fpga(){
+	close(fd);
 }
 
 int main(int argc, char** argv){
 
-	open_serial();
+	open_fpga();
 	char c = 'a';
 	write(fd, &c, 1);
 }
