@@ -117,15 +117,16 @@ int main(int argc, char** argv){
 
 	while (getchar() != 27) {
 		if(getchar() == 'm'){
-			PayloadCommand *p = new_payload_command(3130,2021,3010,1400);
+			PayloadCommand *p = new_payload_command(100,200,255,256);
 			Message *m = new_message(MESSAGE_COMMAND, p);
 			dump_msg(m);
 			send_message(m);
 		}
 
 		if ((c = fpga_getchar_nb()) != -1) {
+			printf("RECEIVED: %c\n", c);
 			if(c == 'M')
-			  printf("Message received!");
+			  printf("Message BEGINS received!");
 				//Write function to process incoming message
 		}
 
