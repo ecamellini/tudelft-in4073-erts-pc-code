@@ -12,10 +12,10 @@
 
 int payload_size[2] = {0, 8};
 
-int get_payload_size(int8_t msg_type){
+int get_payload_size(uint8_t msg_type){
 	return payload_size[msg_type];
 }
-PayloadCommand *new_payload_command(int16_t lift, int16_t roll, int16_t pitch, int16_t yaw){
+PayloadCommand *new_payload_command(uint16_t lift, uint16_t roll, uint16_t pitch, uint16_t yaw){
 	PayloadCommand *m = (PayloadCommand *) malloc(sizeof(PayloadCommand));
 	m->lift = lift;
 	m->roll = roll;
@@ -28,13 +28,13 @@ PayloadCommand *new_payload_command(int16_t lift, int16_t roll, int16_t pitch, i
 unsigned char calculate_checksum(Message *m){
 	  unsigned char *p = (unsigned char *) m->payload;
 		int i;
-		unsigned char checksum = 0;
+		unsigned char checksum = m->type;
 		for(i=0; i < payload_size[m->type]; i++)
 			checksum += p[i];
 		return checksum;
 }
 
-Message *new_message(int8_t type, void *payload){
+Message *new_message(uint8_t type, void *payload){
 	Message *m = (Message *) malloc(sizeof(Message));
 	m->type = type;
 	m->payload = payload;
