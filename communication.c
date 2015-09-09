@@ -36,8 +36,8 @@ void	term_exitio()
 
 void open_fpga(){
 	struct termios	tty;
-	//fd_board = open(USB, O_RDWR | O_NOCTTY); //Fpga serial communication
-	fd_board = 1; //Test using stdout
+	fd_board = open(USB, O_RDWR | O_NOCTTY); //Fpga serial communication
+	//fd_board = 1; //Test using stdout
 	if(fd_board >= 0)
 		printf("Fpga communication successfully opened.\n");
 	else{
@@ -187,7 +187,7 @@ int main(int argc, char** argv){
             break;
   			}
 				if (ev.type == EV_KEY && ev.value >= 0 && ev.value <= 2){
-            printf("%s 0x%04x (%d)\n", evval[ev.value], (int)ev.code, (int)ev.code);
+            //printf("%s 0x%04x (%d)\n", evval[ev.value], (int)ev.code, (int)ev.code);
 						//ev.code: KEY_*, key identifier; see complete list in /usr/include/linux/input.h
 
 						if(ev.value == PRESSED){
@@ -195,7 +195,14 @@ int main(int argc, char** argv){
 							if(ev.code == KEY_ESC)
 								break;
 
+							if(ev.code == KEY_M){
+								PayloadCommand *p = new_payload_command(100,200,255,256);
+								Message *m = new_message(MESSAGE_COMMAND, p);
+								dump_msg(m);
+								send_message(m);
+							}
 						}
+
 				}
 
 				//FPGA BYTES RECEIVAL
