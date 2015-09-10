@@ -1,9 +1,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <errno.h>
+#include <stdbool.h>
+#include <fcntl.h>
 #include "protocol.h"
 #include "communication.h"
 #include "message_handler.h"
+#include "joystick.h"
+
+#define JOYSTICK "/dev/input/js0"
 
 uint16_t p = 50;
 uint16_t p1 = 20;
@@ -21,6 +26,8 @@ uint16_t j_roll = 0;
 uint16_t j_pitch = 0;
 uint16_t j_yaw = 0;
 
+int	axis[6];
+int	button[12];
 
 void send_params(){
   PayloadParam *payload = new_payload_param(p, p1, p2);
@@ -45,7 +52,34 @@ void send_commands(){
   send_message(m);
 }
 
+void print_joystick_readings(){
+  int i;
+  //printf("%5d   ",t); time
+  for (i = 0; i < 6; i++) {
+    printf("%6d ",axis[i]);
+  }
+  printf(" |  ");
+  for (i = 0; i < 12; i++) {
+    printf("%d ",button[i]);
+  }
+}
+
+
 int main(int argc, char** argv){
+
+  //JOYSTICK INIT
+  bool joystick_connected = true;
+  struct js_event js;
+  int fd_joy;
+
+  if ((fd_joy = open(JOYSTICK, O_RDONLY)) < 0) {
+		perror("Joystick not connected or not functioning:");
+		joystick_connected = false;
+	}
+
+  fcntl(fd_joy, F_SETFL, O_NONBLOCK);
+  //--------------
+
   char c;
   char ch;
   Message *m;
@@ -174,6 +208,31 @@ int main(int argc, char** argv){
         break;
 
     }
+
+    //Joystick
+    if(joystick_connected){
+      while (read(fd_joy, &js, sizeof(struct js_event)) == sizeof(struct js_event))  {
+
+        /* register data
+         */
+        // fprintf(stderr,".");
+        switch(js.type & ~JS_EVENT_INIT) {
+          case JS_EVENT_BUTTON:
+            button[js.number] = js.value;
+            break;
+          case JS_EVENT_AXIS:
+            axis[js.number] = js.value;
+            break;
+        }
+      }
+      if (errno != EAGAIN) {
+        perror("\njs: error reading (EAGAIN)");
+        exit (1);
+      }
+
+      print_joystick_readings();
+    }
+
   }
 }
 

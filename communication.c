@@ -1,6 +1,7 @@
 #include <termios.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <fcntl.h>
 #include "protocol.h"
 #include "communication.h"
 /*------------------------------------------------------------
@@ -32,35 +33,36 @@ void	term_exitio()
 
 void open_fpga(){
 	struct termios	tty;
-	//fd_fpga = open(USB, O_RDWR | O_NOCTTY); //Fpga serial communication
-	fd_fpga = 1; //Test using stdout
-	if(fd_fpga >= 0)
+	//Fpga serial communication
+	if((fd_fpga = open(USB, O_RDWR | O_NOCTTY)) < 0)
+
+	if(fd_fpga < 0){
+		printf("Fpga communication error.\n");
+		fd_fpga = 1;
+		printf("Using stdout instead.\n");
+	}else{
 	  printf("Fpga communication successfully opened.\n");
-	else{
-		printf("Communication error");
-		exit(1);
+
+		tcgetattr(fd_fpga, &tty);
+
+		tty.c_iflag = IGNBRK; // ignore break condition
+		tty.c_oflag = 0;
+		tty.c_lflag = 0;
+
+		tty.c_cflag = (tty.c_cflag & ~CSIZE) | CS8; // 8 bits-per-character
+		tty.c_cflag |= CLOCAL | CREAD;
+		cfsetospeed(&tty, B115200);
+		cfsetispeed(&tty, B115200);
+
+		tty.c_cc[VMIN]  = 0;
+		tty.c_cc[VTIME] = 0;
+
+		tty.c_iflag &= ~(IXON|IXOFF|IXANY);
+
+		tcsetattr (fd_fpga, TCSANOW, &tty); // non-canonical
+
+		tcflush(fd_fpga, TCIOFLUSH); // flush I/O buffer
 	}
-
-	tcgetattr(fd_fpga, &tty);
-
-	tty.c_iflag = IGNBRK; // ignore break condition
-	tty.c_oflag = 0;
-	tty.c_lflag = 0;
-
-	tty.c_cflag = (tty.c_cflag & ~CSIZE) | CS8; // 8 bits-per-character
-	tty.c_cflag |= CLOCAL | CREAD;
-	cfsetospeed(&tty, B115200);
-	cfsetispeed(&tty, B115200);
-
-	tty.c_cc[VMIN]  = 0;
-	tty.c_cc[VTIME] = 0;
-
-	tty.c_iflag &= ~(IXON|IXOFF|IXANY);
-
-	tcsetattr (fd_fpga, TCSANOW, &tty); // non-canonical
-
-	tcflush(fd_fpga, TCIOFLUSH); // flush I/O buffer
-
 }
 
 void close_fpga(){
