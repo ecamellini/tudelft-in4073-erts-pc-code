@@ -1,18 +1,13 @@
 #include <termios.h>
 #include <stdio.h>
-#include <fcntl.h>
 #include <stdlib.h>
-#include <errno.h>
-#include <linux/input.h>
-#include <string.h>
 #include "protocol.h"
 #include "communication.h"
-
 /*------------------------------------------------------------
- * Communication setup
- *------------------------------------------------------------
- */
-int fd_board;
+* Communication setup
+*------------------------------------------------------------
+*/
+int fd_fpga;
 struct termios 	savetty;
 
 void	term_initio()
@@ -22,30 +17,31 @@ void	term_initio()
 	tcgetattr(0, &savetty);
 	tcgetattr(0, &tty);
 
-	tty.c_lflag &= ~(ECHO|ECHONL|ICANON|IEXTEN);
-	tty.c_cc[VTIME] = 0;
+	//tty.c_lflag &= ~ECHO;
+	tty.c_lflag &= ~ICANON;
+	tty.c_cc[VTIME] = 0; //Enable polling read
 	tty.c_cc[VMIN] = 0;
 
-	tcsetattr(0, TCSADRAIN, &tty);
+	tcsetattr(0, TCSANOW, &tty);
 }
 
 void	term_exitio()
 {
-	tcsetattr(0, TCSADRAIN, &savetty);
+	tcsetattr(0, TCSANOW, &savetty);
 }
 
 void open_fpga(){
 	struct termios	tty;
-	fd_board = open(USB, O_RDWR | O_NOCTTY); //Fpga serial communication
-	//fd_board = 1; //Test using stdout
-	if(fd_board >= 0)
-		printf("Fpga communication successfully opened.\n");
+	//fd_fpga = open(USB, O_RDWR | O_NOCTTY); //Fpga serial communication
+	fd_fpga = 1; //Test using stdout
+	if(fd_fpga >= 0)
+	  printf("Fpga communication successfully opened.\n");
 	else{
 		printf("Communication error");
 		exit(1);
 	}
 
-	tcgetattr(fd_board, &tty);
+	tcgetattr(fd_fpga, &tty);
 
 	tty.c_iflag = IGNBRK; // ignore break condition
 	tty.c_oflag = 0;
@@ -61,166 +57,98 @@ void open_fpga(){
 
 	tty.c_iflag &= ~(IXON|IXOFF|IXANY);
 
-	tcsetattr (fd_board, TCSANOW, &tty); // non-canonical
+	tcsetattr (fd_fpga, TCSANOW, &tty); // non-canonical
 
-	tcflush(fd_board, TCIOFLUSH); // flush I/O buffer
+	tcflush(fd_fpga, TCIOFLUSH); // flush I/O buffer
 
 }
 
 void close_fpga(){
-	close(fd_board);
+	close(fd_fpga);
 }
 
 int	fpga_getchar_nb()
 {
 	int 		result;
 	unsigned char 	c;
-	result = read(fd_board, &c, 1);
+	result = read(fd_fpga, &c, 1);
 
 	if (result == 0)
-		return -1;
+	return -1;
 	else
 	{
 		if(result != 1)
-			exit(0);
+		exit(0);
 		return (int) c;
 	}
 }
 
-
+/*
 int 	fpga_getchar()
 {
 	int 	c;
 	while ((c = fpga_getchar_nb()) == -1)
-		;
+	;
 	return c;
 }
 
+int	term_getchar_nb()
+{
+	static unsigned char 	line [2];
+
+	if (read(0,line,1)) // note: destructive read
+	return (int) line[0];
+
+	return -1;
+}
+
+int	term_getchar()
+{
+	int    c;
+
+	while ((c = term_getchar_nb()) == -1)
+	;
+	return c;
+}
+*/
+
 /*------------------------------------------------------------
- * Message handling
- *------------------------------------------------------------
- */
+* Message handling
+*------------------------------------------------------------
+*/
 
 void send_message(Message *m){
-	write(fd_board, SEPARATOR, 1);
-	write(fd_board, &m->type, 1);
-	write(fd_board, m->payload, get_payload_size(m->type));
-	write(fd_board, &m->check, 1);
+	write(fd_fpga, SEPARATOR, 1);
+	write(fd_fpga, &m->type, 1);
+	write(fd_fpga, m->payload, get_payload_size(m->type));
+	write(fd_fpga, &m->check, 1);
+}
+
+Message *receive_message(){
+	Message *m = malloc(sizeof(Message));
+	m->type = fpga_getchar_nb();
+	int size = get_payload_size(m->type);
+	unsigned char *payload = malloc(size);
+	int i;
+
+	for(i=0; i < size; i++)
+	  payload[i] = fpga_getchar_nb();
+
+	m->payload = payload;
+	unsigned char checksum = fpga_getchar_nb();
+	m->check = calculate_checksum(m);
+	if(m->check != checksum)
+	  return NULL;
+	else
+	  return m;
 }
 
 /*------------------------------------------------------------
- * Test main
- *------------------------------------------------------------
- */
-
-//For keyboard handling:
-//http://stackoverflow.com/questions/20943322/accessing-keys-from-linux-input-device
-
-#define RELEASED 0
-#define PRESSED 1
-#define REPEATED 2
-
-
-static const char *const evval[3] = {
-     "RELEASED",
-     "PRESSED ",
-     "REPEATED"
-};
-
-
+* Test main
+*------------------------------------------------------------
+*/
+/*
 int main(int argc, char** argv){
-	/*
-	char c;
-
-	term_initio();
-	open_fpga();
-  while (1) {
-		 //if( kbhit()){
-			if(getch() == 'm'){
-				PayloadCommand *p = new_payload_command(100,200,255,256);
-				Message *m = new_message(MESSAGE_COMMAND, p);
-				dump_msg(m);
-				send_message(m);
-			}
-
-		  if( getch() == 27)
-				break;
-		//}
-
-		if ((c = fpga_getchar_nb()) != -1) {
-			printf("%c", c);
-			if(c == 'M')
-				printf("Message BEGIN received!");
-				//Write function to process incoming message
-		}
-	}
-
-	term_exitio();
-	close_fpga();
-	*/
-
-	term_initio();
-	open_fpga();
-	char c;
-	const char *dev = "/dev/input/by-path/platform-i8042-serio-0-event-kbd";
-	struct input_event ev;
-  ssize_t n;
-
-	int fd_key;
-	fd_key = open(dev, O_RDONLY);
-
-  if (fd_key == -1) {
-  	fprintf(stderr, "Cannot open %s: %s.\n", dev, strerror(errno));
-  	return EXIT_FAILURE;
-  }
-
-	while (1) {
-      n = read(fd_key, &ev, sizeof ev);
-        if (n == (ssize_t)-1) {
-            if (errno == EINTR)
-                continue;
-            else
-                break;
-        } else
-        if (n != sizeof ev) {
-            errno = EIO;
-            break;
-  			}
-				if (ev.type == EV_KEY && ev.value >= 0 && ev.value <= 2){
-            //printf("%s 0x%04x (%d)\n", evval[ev.value], (int)ev.code, (int)ev.code);
-						//ev.code: KEY_*, key identifier; see complete list in /usr/include/linux/input.h
-
-						if(ev.value == PRESSED){
-
-							if(ev.code == KEY_ESC)
-								break;
-
-							if(ev.code == KEY_M){
-								PayloadCommand *p = new_payload_command(100,200,255,256);
-								Message *m = new_message(MESSAGE_COMMAND, p);
-								dump_msg(m);
-								send_message(m);
-							}
-						}
-
-				}
-
-				//FPGA BYTES RECEIVAL
-				if ((c = fpga_getchar_nb()) != -1) {
-					printf("%c", c);
-					if(c == 'M')
-						printf("Message BEGIN received!");
-						//Write function to process incoming message
-				}
-
-    }
-
-    fflush(stdout);
-    fprintf(stderr, "%s.\n", strerror(errno));
-
-		close_fpga();
-		term_exitio();
-
-    return EXIT_FAILURE;
 
 }
+*/

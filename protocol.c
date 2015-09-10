@@ -1,13 +1,7 @@
-/*
- * protocol.c
- *
- *  Created on: Sep 4, 2015
- *      Author: Eric Camellini
- */
-#include <fcntl.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include "protocol.h"
+
 //int8_t sequence_number = (int8_t) 0;
 
 int payload_size[2] = {0, 8};
