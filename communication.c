@@ -138,7 +138,7 @@ Message *receive_message(){
 	unsigned char checksum = fpga_getchar_nb();
 	m->check = calculate_checksum(m);
 	if(m->check != checksum)
-	  return NULL;
+	  return NULL; //Checksum mismatch
 	else
 	  return m;
 }

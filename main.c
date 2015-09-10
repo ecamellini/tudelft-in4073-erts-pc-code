@@ -5,6 +5,46 @@
 #include "communication.h"
 #include "message_handler.h"
 
+uint16_t p = 50;
+uint16_t p1 = 20;
+uint16_t p2 = 30;
+
+//Static command trims
+uint16_t k_lift = 1;
+uint16_t k_roll = 1;
+uint16_t k_pitch = 1;
+uint16_t k_yaw = 1;
+
+//Joystick commands
+uint16_t j_lift = 0;
+uint16_t j_roll = 0;
+uint16_t j_pitch = 0;
+uint16_t j_yaw = 0;
+
+
+void send_params(){
+  PayloadParam *payload = new_payload_param(p, p1, p2);
+  Message *m = new_message(MESSAGE_PARAM, payload);
+  printf("SENT MESSAGE:\n");
+  dump_msg(m);
+  send_message(m);
+}
+void change_mode(uint8_t mode){
+  PayloadMode *payload = new_payload_mode(mode);
+  Message *m = new_message(MESSAGE_MODE, payload);
+  printf("SENT MESSAGE:\n");
+  dump_msg(m);
+  send_message(m);
+}
+
+void send_commands(){
+  PayloadControl *payload = new_payload_control(j_lift + k_lift, j_roll + k_roll, j_pitch + k_pitch, j_yaw + k_yaw);
+  Message *m = new_message(MESSAGE_CONTROL, payload);
+  printf("SENT MESSAGE:\n");
+  dump_msg(m);
+  send_message(m);
+}
+
 int main(int argc, char** argv){
   char c;
   char ch;
@@ -20,7 +60,7 @@ int main(int argc, char** argv){
         printf("Processing incoming message...\n");
         m = receive_message();
         if(m == NULL)
-          printf("Invalid message, discarded.\n");
+        printf("Invalid message, discarded.\n");
         else{
           printf("Valid message passed to message handler.\n");
           handle_message(m);
@@ -29,14 +69,109 @@ int main(int argc, char** argv){
       }
     }
 
-    switch(ch = getchar()){
+    switch(getchar()){
+      case -1:
+        break;
 
+      //ESC OR ARROWS
       case 27:
-        term_exitio();
-        close_fpga();
-        exit(0);
-      case 'm':
-        printf("Pressed m");
+        if(getchar() != '['){
+          term_exitio();
+          close_fpga();
+          exit(0);
+        } else switch(getchar()){
+
+          //ARROWS
+          case 'A':
+            //Arrow up
+            k_pitch--;
+            send_commands();
+            break;
+          case 'B':
+            //Arrow down
+            k_pitch++;
+            send_commands();
+            break;
+          case 'C':
+            k_roll--;
+            send_commands();
+            //Arrow right
+            break;
+          case 'D':
+            //Arrow left
+            k_roll++;
+            send_commands();
+            break;
+        }
+        break;
+
+      //MODES
+      case '0':
+        change_mode(0);
+        break;
+      case '1':
+        change_mode(1);
+        break;
+      case '2':
+        change_mode(2);
+        break;
+      case  '3':
+        change_mode(3);
+        break;
+      case  '4':
+        change_mode(4);
+        break;
+      case  '5':
+        change_mode(5);
+        break;
+
+      //LIFT, YAW
+      case 'a':
+        k_lift++;
+        send_commands();
+        break;
+      case 'z':
+        k_lift--;
+        send_commands();
+        break;
+      case 'q':
+        k_yaw--;
+        send_commands();
+        break;
+      case 'w':
+        k_yaw++;
+        send_commands();
+
+      //CONTROL PARAMS
+      case 'u':
+        p++;
+        send_params();
+        break;
+      case 'j':
+        p--;
+        send_params();
+        break;
+      case 'i':
+        p1++;
+        send_params();
+        break;
+      case 'k':
+        p1--;
+        send_params();
+        break;
+      case 'o':
+        p2++;
+        send_params();
+        break;
+      case 'l':
+        p2--;
+        send_params();
+        break;
+
+      //OTHER BUTTONS
+      default:
+        printf("Invalid key: %d\n", ch);
+        break;
 
     }
   }
@@ -102,8 +237,8 @@ if(ev.code == KEY_ESC)
 break;
 
 if(ev.code == KEY_M){
-PayloadCommand *p = new_payload_command(100,200,255,256);
-Message *m = new_message(MESSAGE_COMMAND, p);
+PayloadControl *p = new_payload_control(100,200,255,256);
+Message *m = new_message(MESSAGE_CONTROL, p);
 dump_msg(m);
 send_message(m);
 }

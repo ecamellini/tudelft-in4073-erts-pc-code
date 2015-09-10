@@ -1,8 +1,11 @@
 //#define ZERO '\x00'
 #include <stdint.h>
 
-#define MESSAGE_COMMAND 1
-#define MESSAGE_TYPE_2 2
+#define MESSAGE_CONTROL 1
+#define MESSAGE_MODE 2
+#define MESSAGE_PARAM 3
+#define MESSAGE_TELEMETRY 4
+#define MESSAGE_LOG 5
 //define message types...
 
 typedef struct {
@@ -18,10 +21,22 @@ typedef struct {
   uint16_t roll;
   uint16_t pitch;
   uint16_t yaw;
-} PayloadCommand;
+} PayloadControl;
+
+typedef struct {
+  uint8_t mode;
+} PayloadMode;
+
+typedef struct {
+  uint16_t p;
+  uint16_t p1;
+  uint16_t p2;
+} PayloadParam;
 
 int get_payload_size(uint8_t msg_type);
 void dump_msg(Message *m);
 Message *new_message(uint8_t type, void *payload);
 unsigned char calculate_checksum(Message *m);
-PayloadCommand *new_payload_command(uint16_t lift, uint16_t roll, uint16_t pitch, uint16_t yaw);
+PayloadControl *new_payload_control(uint16_t lift, uint16_t roll, uint16_t pitch, uint16_t yaw);
+PayloadMode *new_payload_mode(uint8_t mode);
+PayloadParam *new_payload_param(uint16_t p, uint16_t p1, uint16_t p2);

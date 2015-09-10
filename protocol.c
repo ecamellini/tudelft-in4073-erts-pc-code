@@ -4,20 +4,40 @@
 
 //int8_t sequence_number = (int8_t) 0;
 
-int payload_size[2] = {0, 8};
+int payload_size[4] = {0, 8, 1, 6};
 
 int get_payload_size(uint8_t msg_type){
 	return payload_size[msg_type];
 }
-PayloadCommand *new_payload_command(uint16_t lift, uint16_t roll, uint16_t pitch, uint16_t yaw){
-	PayloadCommand *m = (PayloadCommand *) malloc(sizeof(PayloadCommand));
+
+PayloadControl *new_payload_control(uint16_t lift, uint16_t roll, uint16_t pitch, uint16_t yaw){
+	PayloadControl *m = (PayloadControl *) malloc(sizeof(PayloadControl));
 	m->lift = lift;
 	m->roll = roll;
 	m->pitch = pitch;
 	m->yaw = yaw;
+	//printf("Created payload control\n");
+	//printf("Expected size: %d, size of the struct: %d\n", payload_size[MESSAGE_CONTROL], (int) sizeof(m));
 	return m;
 }
 
+PayloadMode *new_payload_mode(uint8_t mode){
+  PayloadMode *p = (PayloadMode *) malloc(sizeof(PayloadMode));
+	p->mode = mode;
+	//printf("Created payload mode\n");
+	//printf("Expected size: %d, size of the struct: %d\n", payload_size[MESSAGE_MODE], (int) sizeof(p));
+	return p;
+}
+
+PayloadParam *new_payload_param(uint16_t p, uint16_t p1, uint16_t p2){
+	PayloadParam *m = (PayloadParam *) malloc(sizeof(PayloadParam));
+	m->p = p;
+	m->p1 = p1;
+	m->p2 = p2;
+	//printf("Created payload control\n");
+	//printf("Expected size: %d, size of the struct: %d\n", payload_size[MESSAGE_CONTROL], (int) sizeof(m));
+	return m;
+}
 //http://www.linuxquestions.org/questions/programming-9/calculating-checksum-of-a-structure-275434/
 unsigned char calculate_checksum(Message *m){
 	  unsigned char *p = (unsigned char *) m->payload;
@@ -62,8 +82,8 @@ int main(int argc, char** argv){
 
 	while (getchar() != 27) {
 		if(getchar() == 'm'){
-			PayloadCommand *p = new_payload_command(3130,2021,3010,1400);
-			Message *m = new_message(MESSAGE_COMMAND, p);
+			PayloadControl *p = new_payload_control(3130,2021,3010,1400);
+			Message *m = new_message(MESSAGE_CONTROL, p);
 			dump_msg(m);
 			send_message(m);
 		}
