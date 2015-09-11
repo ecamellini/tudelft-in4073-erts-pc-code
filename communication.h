@@ -11,3 +11,6 @@ int	fpga_getchar_nb();
 //int	term_getchar();
 void send_message(Message *m);
 Message *receive_message();
+int kbhit();
+int getch();
+int fpga_connected();

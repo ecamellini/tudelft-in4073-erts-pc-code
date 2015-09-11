@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <fcntl.h>
+#include <sys/select.h>
+#include <string.h>
 #include "protocol.h"
 #include "communication.h"
 /*------------------------------------------------------------
@@ -9,6 +11,8 @@
 *------------------------------------------------------------
 */
 int fd_fpga;
+int conn = 0;
+//http://stackoverflow.com/questions/448944/c-non-blocking-keyboard-input
 struct termios 	savetty;
 
 void	term_initio()
@@ -16,19 +20,44 @@ void	term_initio()
 	struct termios tty;
 
 	tcgetattr(0, &savetty);
-	tcgetattr(0, &tty);
+	memcpy(&tty, &savetty, sizeof(tty));
 
 	//tty.c_lflag &= ~ECHO;
+	atexit(term_exitio);
+	cfmakeraw(&tty);
+	tcsetattr(0, TCSANOW, &tty);
+	/*
 	tty.c_lflag &= ~ICANON;
 	tty.c_cc[VTIME] = 0; //Enable polling read
 	tty.c_cc[VMIN] = 0;
 
 	tcsetattr(0, TCSANOW, &tty);
+	*/
 }
 
 void	term_exitio()
 {
 	tcsetattr(0, TCSANOW, &savetty);
+}
+
+int kbhit()
+{
+    struct timeval tv = { 0L, 0L };
+    fd_set fds;
+    FD_ZERO(&fds);
+    FD_SET(0, &fds);
+    return select(1, &fds, NULL, NULL, &tv);
+}
+
+int getch()
+{
+    int r;
+    unsigned char c;
+    if ((r = read(0, &c, sizeof(c))) < 0) {
+        return r;
+    } else {
+        return c;
+    }
 }
 
 void open_fpga(){
@@ -38,10 +67,12 @@ void open_fpga(){
 
 	if(fd_fpga < 0){
 		printf("Fpga communication error.\n");
-		fd_fpga = 1;
-		printf("Using stdout instead.\n");
+		fd_fpga = 2;
+		printf("Using stderr instead.\n");
 	}else{
 	  printf("Fpga communication successfully opened.\n");
+		conn = 1;
+
 
 		tcgetattr(fd_fpga, &tty);
 
@@ -85,6 +116,9 @@ int	fpga_getchar_nb()
 	}
 }
 
+int fpga_connected(){
+	return conn;
+}
 /*
 int 	fpga_getchar()
 {

@@ -32,23 +32,23 @@ int	button[12];
 void send_params(){
   PayloadParam *payload = new_payload_param(p, p1, p2);
   Message *m = new_message(MESSAGE_PARAM, payload);
-  printf("SENT MESSAGE:\n");
-  dump_msg(m);
+  /*printf("SENT MESSAGE:\n");
+  dump_msg(m);*/
   send_message(m);
 }
 void change_mode(uint8_t mode){
   PayloadMode *payload = new_payload_mode(mode);
   Message *m = new_message(MESSAGE_MODE, payload);
-  printf("SENT MESSAGE:\n");
-  dump_msg(m);
+  /*printf("SENT MESSAGE:\n");
+  dump_msg(m);*/
   send_message(m);
 }
 
 void send_commands(){
   PayloadControl *payload = new_payload_control(j_lift + k_lift, j_roll + k_roll, j_pitch + k_pitch, j_yaw + k_yaw);
   Message *m = new_message(MESSAGE_CONTROL, payload);
-  printf("SENT MESSAGE:\n");
-  dump_msg(m);
+  /*printf("SENT MESSAGE:\n");
+  dump_msg(m);*/
   send_message(m);
 }
 
@@ -64,6 +64,11 @@ void print_joystick_readings(){
   }
 }
 
+void print_status(){
+    printf("Lift: %d, Roll: %d, Pitch: %d, Yaw: %d\r\n",(int16_t)j_lift,(int16_t)j_roll,(int16_t)j_pitch,(int16_t)j_yaw);
+    printf("Lift trim: %d, Roll trim: %d, Pitch trim: %d, Yaw trim: %d\r\n",(int16_t)k_lift,(int16_t)k_roll,(int16_t)k_pitch,(int16_t)k_yaw);
+    printf("p: %d, p1: %d, p1: %d\r\n",p,p1,p2);
+}
 
 int main(int argc, char** argv){
 
@@ -87,132 +92,136 @@ int main(int argc, char** argv){
 
   term_initio();
   open_fpga();
+  //printf("Fpga_connected: %d", fpga_connected());
   for (;;) {
 
-    if ((c = fpga_getchar_nb()) != -1) {
-      //printf("%c", c);
-      if(c == 'M'){ //New incoming message
-        printf("Processing incoming message...\n");
-        m = receive_message();
-        if(m == NULL)
-        printf("Invalid message, discarded.\n");
-        else{
-          printf("Valid message passed to message handler.\n");
-          handle_message(m);
-          m = NULL;
+    if(fpga_connected()){
+      if ((c = fpga_getchar_nb()) != -1) {
+        //printf("%c", c);
+        if(c == 'M'){ //New incoming message
+          printf("Processing incoming message...\n");
+          m = receive_message();
+          if(m == NULL)
+          printf("Invalid message, discarded.\n");
+          else{
+            printf("Valid message passed to message handler.\n");
+            handle_message(m);
+            m = NULL;
+          }
         }
       }
     }
 
-    switch(getchar()){
-      case -1:
-        break;
+    if(kbhit())
+      switch(getch()){
+        case -1:
+          break;
 
-      //ESC OR ARROWS
-      case 27:
-        if(getchar() != '['){
-          term_exitio();
-          close_fpga();
-          exit(0);
-        } else switch(getchar()){
+        //ESC OR ARROWS
+        case 27:
+          if(getch() != '['){
+            term_exitio();
+            close_fpga();
+            exit(0);
+          } else switch(getch()){
 
-          //ARROWS
-          case 'A':
-            //Arrow up
-            k_pitch--;
-            //send_commands();
-            break;
-          case 'B':
-            //Arrow down
-            k_pitch++;
-            //send_commands();
-            break;
-          case 'C':
-            k_roll--;
-            //send_commands();
-            //Arrow right
-            break;
-          case 'D':
-            //Arrow left
-            k_roll++;
-            //send_commands();
-            break;
-        }
-        break;
+            //ARROWS
+            case 'A':
+              //Arrow up
+              k_pitch--;
+              //send_commands();
+              break;
+            case 'B':
+              //Arrow down
+              k_pitch++;
+              //send_commands();
+              break;
+            case 'C':
+              k_roll--;
+              //send_commands();
+              //Arrow right
+              break;
+            case 'D':
+              //Arrow left
+              k_roll++;
+              //send_commands();
+              break;
+          }
+          break;
 
-      //MODES
-      case '0':
-        change_mode(0);
-        break;
-      case '1':
-        change_mode(1);
-        break;
-      case '2':
-        change_mode(2);
-        break;
-      case  '3':
-        change_mode(3);
-        break;
-      case  '4':
-        change_mode(4);
-        break;
-      case  '5':
-        change_mode(5);
-        break;
+        //MODES
+        case '0':
+          change_mode(0);
+          break;
+        case '1':
+          change_mode(1);
+          break;
+        case '2':
+          change_mode(2);
+          break;
+        case  '3':
+          change_mode(3);
+          break;
+        case  '4':
+          change_mode(4);
+          break;
+        case  '5':
+          change_mode(5);
+          break;
 
-      //LIFT, YAW
-      case 'a':
-        k_lift++;
-        //send_commands();
-        break;
-      case 'z':
-        k_lift--;
-        //send_commands();
-        break;
-      case 'q':
-        k_yaw--;
-        //send_commands();
-        break;
-      case 'w':
-        k_yaw++;
-        //send_commands();
+        //LIFT, YAW
+        case 'a':
+          k_lift++;
+          //send_commands();
+          break;
+        case 'z':
+          k_lift--;
+          //send_commands();
+          break;
+        case 'q':
+          k_yaw--;
+          //send_commands();
+          break;
+        case 'w':
+          k_yaw++;
+          //send_commands();
 
-      //CONTROL PARAMS
-      case 'u':
-        p++;
-        send_params();
-        break;
-      case 'j':
-        p--;
-        send_params();
-        break;
-      case 'i':
-        p1++;
-        send_params();
-        break;
-      case 'k':
-        p1--;
-        send_params();
-        break;
-      case 'o':
-        p2++;
-        send_params();
-        break;
-      case 'l':
-        p2--;
-        send_params();
-        break;
+        //CONTROL PARAMS
+        case 'u':
+          p++;
+          send_params();
+          break;
+        case 'j':
+          p--;
+          send_params();
+          break;
+        case 'i':
+          p1++;
+          send_params();
+          break;
+        case 'k':
+          p1--;
+          send_params();
+          break;
+        case 'o':
+          p2++;
+          send_params();
+          break;
+        case 'l':
+          p2--;
+          send_params();
+          break;
 
-      //OTHER BUTTONS
-      default:
-        printf("Invalid key: %d\n", ch);
-        break;
+        //OTHER BUTTONS
+        default:
+          printf("Invalid key: %d\n", ch);
+          break;
 
-    }
+      }
 
     //Joystick
     i++;
-    if((joystick_connected && !(i % 1000))){
+    if((joystick_connected && !(i % 10))){
       while (read(fd_joy, &js, sizeof(struct js_event)) == sizeof(struct js_event))  {
 
         /* register data
@@ -243,10 +252,10 @@ int main(int argc, char** argv){
         close_fpga();
         exit(0);
       }
-
-      system("clear");
     }
 
+    print_status();
+    system("clear");
   }
 }
 
