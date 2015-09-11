@@ -80,6 +80,7 @@ int main(int argc, char** argv){
   fcntl(fd_joy, F_SETFL, O_NONBLOCK);
   //--------------
 
+  int i = 0;
   char c;
   char ch;
   Message *m;
@@ -119,22 +120,22 @@ int main(int argc, char** argv){
           case 'A':
             //Arrow up
             k_pitch--;
-            send_commands();
+            //send_commands();
             break;
           case 'B':
             //Arrow down
             k_pitch++;
-            send_commands();
+            //send_commands();
             break;
           case 'C':
             k_roll--;
-            send_commands();
+            //send_commands();
             //Arrow right
             break;
           case 'D':
             //Arrow left
             k_roll++;
-            send_commands();
+            //send_commands();
             break;
         }
         break;
@@ -162,19 +163,19 @@ int main(int argc, char** argv){
       //LIFT, YAW
       case 'a':
         k_lift++;
-        send_commands();
+        //send_commands();
         break;
       case 'z':
         k_lift--;
-        send_commands();
+        //send_commands();
         break;
       case 'q':
         k_yaw--;
-        send_commands();
+        //send_commands();
         break;
       case 'w':
         k_yaw++;
-        send_commands();
+        //send_commands();
 
       //CONTROL PARAMS
       case 'u':
@@ -210,7 +211,8 @@ int main(int argc, char** argv){
     }
 
     //Joystick
-    if(joystick_connected){
+    i++;
+    if((joystick_connected && !(i % 1000))){
       while (read(fd_joy, &js, sizeof(struct js_event)) == sizeof(struct js_event))  {
 
         /* register data
@@ -230,7 +232,19 @@ int main(int argc, char** argv){
         exit (1);
       }
 
-      print_joystick_readings();
+      //print_joystick_readings();
+      j_lift = axis[3];
+      j_roll = -axis[0];
+      j_pitch = axis[1];
+      j_yaw = axis[2];
+      send_commands();
+      if(button[0]){
+        term_exitio();
+        close_fpga();
+        exit(0);
+      }
+
+      system("clear");
     }
 
   }
