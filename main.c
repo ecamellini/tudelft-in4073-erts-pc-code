@@ -3,12 +3,15 @@
 #include <errno.h>
 #include <stdbool.h>
 #include <fcntl.h>
+#include <sys/time.h>
 #include "protocol.h"
 #include "communication.h"
 #include "message_handler.h"
 #include "joystick.h"
 
 #define JOYSTICK "/dev/input/js0"
+#define COMMAND_PERIOD 50 //milliseconds
+#define ACTUATOR_MAX 0x03ff
 
 uint16_t p = 50;
 uint16_t p1 = 20;
@@ -26,20 +29,23 @@ uint16_t j_roll = 0;
 uint16_t j_pitch = 0;
 uint16_t j_yaw = 0;
 
+int mode = 0;
+
 int	axis[6];
 int	button[12];
 
 void send_params(){
   PayloadParam *payload = new_payload_param(p, p1, p2);
   Message *m = new_message(MESSAGE_PARAM, payload);
-  /*printf("SENT MESSAGE:\n");
+  /*printf("SENT MESSAGE:\n\r");
   dump_msg(m);*/
   send_message(m);
 }
-void change_mode(uint8_t mode){
-  PayloadMode *payload = new_payload_mode(mode);
+void change_mode(uint8_t md){
+  mode = md;
+  PayloadMode *payload = new_payload_mode(md);
   Message *m = new_message(MESSAGE_MODE, payload);
-  /*printf("SENT MESSAGE:\n");
+  /*printf("SENT MESSAGE:\n\r");
   dump_msg(m);*/
   send_message(m);
 }
@@ -47,7 +53,7 @@ void change_mode(uint8_t mode){
 void send_commands(){
   PayloadControl *payload = new_payload_control(j_lift + k_lift, j_roll + k_roll, j_pitch + k_pitch, j_yaw + k_yaw);
   Message *m = new_message(MESSAGE_CONTROL, payload);
-  /*printf("SENT MESSAGE:\n");
+  /*printf("SENT MESSAGE:\n\r");
   dump_msg(m);*/
   send_message(m);
 }
@@ -65,9 +71,10 @@ void print_joystick_readings(){
 }
 
 void print_status(){
-    printf("Lift: %d, Roll: %d, Pitch: %d, Yaw: %d\r\n",(int16_t)j_lift,(int16_t)j_roll,(int16_t)j_pitch,(int16_t)j_yaw);
-    printf("Lift trim: %d, Roll trim: %d, Pitch trim: %d, Yaw trim: %d\r\n",(int16_t)k_lift,(int16_t)k_roll,(int16_t)k_pitch,(int16_t)k_yaw);
-    printf("p: %d, p1: %d, p1: %d\r\n",p,p1,p2);
+  printf("Lift: %d, Roll: %d, Pitch: %d, Yaw: %d\n\r",(int16_t)j_lift,(int16_t)j_roll,(int16_t)j_pitch,(int16_t)j_yaw);
+  printf("Lift trim: %d, Roll trim: %d, Pitch trim: %d, Yaw trim: %d\n\r",(int16_t)k_lift,(int16_t)k_roll,(int16_t)k_pitch,(int16_t)k_yaw);
+  printf("p: %d, p1: %d, p1: %d\n\r",p,p1,p2);
+  printf("Mode: %d\n\r", mode);
 }
 
 int main(int argc, char** argv){
@@ -78,14 +85,15 @@ int main(int argc, char** argv){
   int fd_joy;
 
   if ((fd_joy = open(JOYSTICK, O_RDONLY)) < 0) {
-		perror("Joystick not connected or not functioning:");
-		joystick_connected = false;
-	}
+    perror("Joystick not connected or not functioning:");
+    joystick_connected = false;
+  }
 
   fcntl(fd_joy, F_SETFL, O_NONBLOCK);
   //--------------
 
-  int i = 0;
+  int i, j;
+  int m_seconds = 0;
   char c;
   char ch;
   Message *m;
@@ -93,18 +101,23 @@ int main(int argc, char** argv){
   term_initio();
   open_fpga();
   //printf("Fpga_connected: %d", fpga_connected());
+  struct timeval start, current;
+  double elapsedTime;
+  gettimeofday(&start, NULL);
+  i = 0;
+
   for (;;) {
 
     if(fpga_connected()){
       if ((c = fpga_getchar_nb()) != -1) {
         //printf("%c", c);
         if(c == 'M'){ //New incoming message
-          printf("Processing incoming message...\n");
+          printf("Processing incoming message...\n\r");
           m = receive_message();
           if(m == NULL)
-          printf("Invalid message, discarded.\n");
+          printf("Invalid message, discarded.\n\r");
           else{
-            printf("Valid message passed to message handler.\n");
+            printf("Valid message passed to message handler.\n\r");
             handle_message(m);
             m = NULL;
           }
@@ -113,149 +126,162 @@ int main(int argc, char** argv){
     }
 
     if(kbhit())
-      switch(getch()){
-        case -1:
-          break;
+    switch(getch()){
+      case -1:
+      break;
 
-        //ESC OR ARROWS
-        case 27:
-          if(getch() != '['){
-            term_exitio();
-            close_fpga();
-            exit(0);
-          } else switch(getch()){
-
-            //ARROWS
-            case 'A':
-              //Arrow up
-              k_pitch--;
-              //send_commands();
-              break;
-            case 'B':
-              //Arrow down
-              k_pitch++;
-              //send_commands();
-              break;
-            case 'C':
-              k_roll--;
-              //send_commands();
-              //Arrow right
-              break;
-            case 'D':
-              //Arrow left
-              k_roll++;
-              //send_commands();
-              break;
-          }
-          break;
-
-        //MODES
-        case '0':
-          change_mode(0);
-          break;
-        case '1':
-          change_mode(1);
-          break;
-        case '2':
-          change_mode(2);
-          break;
-        case  '3':
-          change_mode(3);
-          break;
-        case  '4':
-          change_mode(4);
-          break;
-        case  '5':
-          change_mode(5);
-          break;
-
-        //LIFT, YAW
-        case 'a':
-          k_lift++;
-          //send_commands();
-          break;
-        case 'z':
-          k_lift--;
-          //send_commands();
-          break;
-        case 'q':
-          k_yaw--;
-          //send_commands();
-          break;
-        case 'w':
-          k_yaw++;
-          //send_commands();
-
-        //CONTROL PARAMS
-        case 'u':
-          p++;
-          send_params();
-          break;
-        case 'j':
-          p--;
-          send_params();
-          break;
-        case 'i':
-          p1++;
-          send_params();
-          break;
-        case 'k':
-          p1--;
-          send_params();
-          break;
-        case 'o':
-          p2++;
-          send_params();
-          break;
-        case 'l':
-          p2--;
-          send_params();
-          break;
-
-        //OTHER BUTTONS
-        default:
-          printf("Invalid key: %d\n", ch);
-          break;
-
-      }
-
-    //Joystick
-    i++;
-    if((joystick_connected && !(i % 10))){
-      while (read(fd_joy, &js, sizeof(struct js_event)) == sizeof(struct js_event))  {
-
-        /* register data
-         */
-        // fprintf(stderr,".");
-        switch(js.type & ~JS_EVENT_INIT) {
-          case JS_EVENT_BUTTON:
-            button[js.number] = js.value;
-            break;
-          case JS_EVENT_AXIS:
-            axis[js.number] = js.value;
-            break;
-        }
-      }
-      if (errno != EAGAIN) {
-        perror("\njs: error reading (EAGAIN)");
-        exit (1);
-      }
-
-      //print_joystick_readings();
-      j_lift = axis[3];
-      j_roll = -axis[0];
-      j_pitch = axis[1];
-      j_yaw = axis[2];
-      send_commands();
-      if(button[0]){
+      //ESC OR ARROWS
+      case 27:
+      if(getch() != '['){
         term_exitio();
         close_fpga();
         exit(0);
+      } else switch(getch()){
+
+        //ARROWS
+        case 'A':
+        //Arrow up
+        k_pitch--;
+        send_commands();
+        break;
+        case 'B':
+        //Arrow down
+        k_pitch++;
+        send_commands();
+        break;
+        case 'C':
+        k_roll--;
+        send_commands();
+        //Arrow right
+        break;
+        case 'D':
+        //Arrow left
+        k_roll++;
+        send_commands();
+        break;
       }
+      break;
+
+      //MODES
+      case '0':
+      change_mode(0);
+      break;
+      case '1':
+      change_mode(1);
+      break;
+      case '2':
+      change_mode(2);
+      break;
+      case  '3':
+      change_mode(3);
+      break;
+      case  '4':
+      change_mode(4);
+      break;
+      case  '5':
+      change_mode(5);
+      break;
+
+      //LIFT, YAW
+      case 'a':
+      k_lift++;
+      send_commands();
+      break;
+      case 'z':
+      k_lift--;
+      send_commands();
+      break;
+      case 'q':
+      k_yaw--;
+      send_commands();
+      break;
+      case 'w':
+      k_yaw++;
+      send_commands();
+
+      //CONTROL PARAMS
+      case 'u':
+      p++;
+      send_params();
+      break;
+      case 'j':
+      p--;
+      send_params();
+      break;
+      case 'i':
+      p1++;
+      send_params();
+      break;
+      case 'k':
+      p1--;
+      send_params();
+      break;
+      case 'o':
+      p2++;
+      send_params();
+      break;
+      case 'l':
+      p2--;
+      send_params();
+      break;
+
+      //OTHER BUTTONS
+      default:
+      printf("Invalid key: %d\n\r", ch);
+      break;
+
+    }
+
+    //Joystick
+
+    gettimeofday(&current, NULL);
+    elapsedTime = (current.tv_sec - start.tv_sec) * 1000.0;
+    elapsedTime += (current.tv_usec - start.tv_usec) / 1000.0;
+    //printf("%.04f \n\r", elapsedTime);
+
+    //j = elapsedTime / 1000;
+    //printf("%d\r\n", j);
+
+    if(elapsedTime > COMMAND_PERIOD){
+      gettimeofday(&start, NULL);
+      if(joystick_connected){
+        while (read(fd_joy, &js, sizeof(struct js_event)) == sizeof(struct js_event))  {
+
+          /* register data
+          */
+          // fprintf(stderr,".");
+          switch(js.type & ~JS_EVENT_INIT) {
+            case JS_EVENT_BUTTON:
+            button[js.number] = js.value;
+            break;
+            case JS_EVENT_AXIS:
+            axis[js.number] = js.value;
+            break;
+          }
+        }
+        if (errno != EAGAIN) {
+          perror("\n\rjs: error reading (EAGAIN)");
+          exit (1);
+        }
+
+        //print_joystick_readings();
+        j_lift = axis[3];
+        j_roll = -axis[0];
+        j_pitch = axis[1];
+        j_yaw = axis[2];
+
+        if(button[0]){
+          term_exitio();
+          close_fpga();
+          exit(0);
+        }
+      }
+      send_commands();
     }
 
     print_status();
     system("clear");
+    
   }
 }
 
@@ -293,7 +319,7 @@ int fd_key;
 fd_key = open(dev, O_RDONLY);
 
 if (fd_key == -1) {
-fprintf(stderr, "Cannot open %s: %s.\n", dev, strerror(errno));
+fprintf(stderr, "Cannot open %s: %s.\n\r", dev, strerror(errno));
 return EXIT_FAILURE;
 }
 
@@ -310,7 +336,7 @@ errno = EIO;
 break;
 }
 if (ev.type == EV_KEY && ev.value >= 0 && ev.value <= 2){
-//printf("%s 0x%04x (%d)\n", evval[ev.value], (int)ev.code, (int)ev.code);
+//printf("%s 0x%04x (%d)\n\r", evval[ev.value], (int)ev.code, (int)ev.code);
 //ev.code: KEY_*, key identifier; see complete list in /usr/include/linux/input.h
 
 if(ev.value == PRESSED){
@@ -339,7 +365,7 @@ printf("Message BEGIN received!");
 }
 
 fflush(stdout);
-fprintf(stderr, "%s.\n", strerror(errno));
+fprintf(stderr, "%s.\n\r", strerror(errno));
 
 close_fpga();
 term_exitio();

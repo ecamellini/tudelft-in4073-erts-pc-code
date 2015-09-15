@@ -63,14 +63,14 @@ int getch()
 void open_fpga(){
 	struct termios	tty;
 	//Fpga serial communication
-	if((fd_fpga = open(USB, O_RDWR | O_NOCTTY)) < 0)
+	fd_fpga = open(USB, O_RDWR | O_NOCTTY);
 
 	if(fd_fpga < 0){
-		printf("Fpga communication error.\n");
+		printf("Fpga communication error.\n\r");
 		fd_fpga = 2;
-		printf("Using stderr instead.\n");
+		printf("Using stderr instead.\n\r");
 	}else{
-	  printf("Fpga communication successfully opened.\n");
+	  printf("Fpga communication successfully opened.\n\r");
 		conn = 1;
 
 
@@ -119,7 +119,7 @@ int	fpga_getchar_nb()
 int fpga_connected(){
 	return conn;
 }
-/*
+
 int 	fpga_getchar()
 {
 	int 	c;
@@ -127,7 +127,7 @@ int 	fpga_getchar()
 	;
 	return c;
 }
-
+/*
 int	term_getchar_nb()
 {
 	static unsigned char 	line [2];
@@ -162,16 +162,16 @@ void send_message(Message *m){
 
 Message *receive_message(){
 	Message *m = malloc(sizeof(Message));
-	m->type = fpga_getchar_nb();
+	m->type = fpga_getchar();
 	int size = get_payload_size(m->type);
 	unsigned char *payload = malloc(size);
 	int i;
 
 	for(i=0; i < size; i++)
-	  payload[i] = fpga_getchar_nb();
+	  payload[i] = fpga_getchar();
 
 	m->payload = payload;
-	unsigned char checksum = fpga_getchar_nb();
+	unsigned char checksum = fpga_getchar();
 	m->check = calculate_checksum(m);
 	if(m->check != checksum)
 	  return NULL; //Checksum mismatch

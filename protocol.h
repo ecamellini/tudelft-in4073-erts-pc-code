@@ -4,10 +4,14 @@
 #define MESSAGE_CONTROL 1
 #define MESSAGE_MODE 2
 #define MESSAGE_PARAM 3
-#define MESSAGE_TELEMETRY 4
-#define MESSAGE_LOG 5
+#define MESSAGE_DEBUG 4
+#define MESSAGE_TELEMETRY 5
+#define MESSAGE_LOG 6
+#define MESSAGE_ACK 7
 //define message types...
 
+
+//Messages to send
 typedef struct {
   //int8_t separator;
   //int8_t sequence_number;
@@ -32,6 +36,17 @@ typedef struct {
   uint16_t p1;
   uint16_t p2;
 } PayloadParam;
+
+//Messages to receive
+typedef struct {
+  char debug[20];
+} PayloadDebug;
+
+/*
+typedef struct {
+
+} PayloadTelemetry;
+*/
 
 int get_payload_size(uint8_t msg_type);
 void dump_msg(Message *m);

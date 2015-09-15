@@ -4,7 +4,7 @@
 
 //int8_t sequence_number = (int8_t) 0;
 
-int payload_size[4] = {0, 8, 1, 6};
+int payload_size[8] = {0, 8, 1, 6, 20, 10 /*telemetry?*/, 100 /*log?*/, 0};
 
 int get_payload_size(uint8_t msg_type){
 	return payload_size[msg_type];
@@ -16,16 +16,16 @@ PayloadControl *new_payload_control(uint16_t lift, uint16_t roll, uint16_t pitch
 	m->roll = roll;
 	m->pitch = pitch;
 	m->yaw = yaw;
-	//printf("Created payload control\n");
-	//printf("Expected size: %d, size of the struct: %d\n", payload_size[MESSAGE_CONTROL], (int) sizeof(m));
+	//printf("Created payload control\n\r");
+	//printf("Expected size: %d, size of the struct: %d\n\r", payload_size[MESSAGE_CONTROL], (int) sizeof(m));
 	return m;
 }
 
 PayloadMode *new_payload_mode(uint8_t mode){
   PayloadMode *p = (PayloadMode *) malloc(sizeof(PayloadMode));
 	p->mode = mode;
-	//printf("Created payload mode\n");
-	//printf("Expected size: %d, size of the struct: %d\n", payload_size[MESSAGE_MODE], (int) sizeof(p));
+	//printf("Created payload mode\n\r");
+	//printf("Expected size: %d, size of the struct: %d\n\r", payload_size[MESSAGE_MODE], (int) sizeof(p));
 	return p;
 }
 
@@ -34,10 +34,11 @@ PayloadParam *new_payload_param(uint16_t p, uint16_t p1, uint16_t p2){
 	m->p = p;
 	m->p1 = p1;
 	m->p2 = p2;
-	//printf("Created payload control\n");
-	//printf("Expected size: %d, size of the struct: %d\n", payload_size[MESSAGE_CONTROL], (int) sizeof(m));
+	//printf("Created payload control\n\r");
+	//printf("Expected size: %d, size of the struct: %d\n\r", payload_size[MESSAGE_CONTROL], (int) sizeof(m));
 	return m;
 }
+
 //http://www.linuxquestions.org/questions/programming-9/calculating-checksum-of-a-structure-275434/
 unsigned char calculate_checksum(Message *m){
 	  unsigned char *p = (unsigned char *) m->payload;
@@ -60,14 +61,14 @@ Message *new_message(uint8_t type, void *payload){
 void dump_msg(Message *m){
 	unsigned char *p = (unsigned char *) m->payload;
   int i;
-	printf("TYPE: %02X \n", m->type);
+	printf("TYPE: %02X \n\r", m->type);
 	printf("PAYLOAD:");
 	for(i=0; i<payload_size[m->type]; i++){
-    if((i&7)==0) printf("\n");
+    if((i&7)==0) printf("\n\r");
     printf("%02X ", p[i]);
   }
-	printf("\nCHECKSUM: %02X", m->check);
-  printf("\n");
+	printf("\n\rCHECKSUM: %02X", m->check);
+  printf("\n\r");
 }
 
 
