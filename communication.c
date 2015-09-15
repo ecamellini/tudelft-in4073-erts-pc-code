@@ -6,6 +6,8 @@
 #include <string.h>
 #include "protocol.h"
 #include "communication.h"
+#include "ack_queue.h"
+
 /*------------------------------------------------------------
 * Communication setup
 *------------------------------------------------------------
@@ -153,11 +155,19 @@ int	term_getchar()
 *------------------------------------------------------------
 */
 
-void send_message(Message *m){
+void send_message(Message *m, int ack_enqueue){
 	write(fd_fpga, SEPARATOR, 1);
 	write(fd_fpga, &m->type, 1);
 	write(fd_fpga, m->payload, get_payload_size(m->type));
 	write(fd_fpga, &m->check, 1);
+	//if(m->type == MESSAGE_MODE || m->type == MESSAGE_PARAM)
+	if(ack_enqueue)
+		insert_into_ack_queue(m);
+}
+
+void send_ack(){
+	write(fd_fpga, SEPARATOR, 1);
+	write(fd_fpga, MESSAGE_ACK, 1);
 }
 
 Message *receive_message(){

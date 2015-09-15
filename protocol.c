@@ -4,7 +4,7 @@
 
 //int8_t sequence_number = (int8_t) 0;
 
-int payload_size[8] = {0, 8, 1, 6, 20, 10 /*telemetry?*/, 100 /*log?*/, 0};
+int payload_size[8] = {0, 8, 1, 6, 30, 10 /*telemetry?*/, 100 /*log?*/, 0};
 
 int get_payload_size(uint8_t msg_type){
 	return payload_size[msg_type];

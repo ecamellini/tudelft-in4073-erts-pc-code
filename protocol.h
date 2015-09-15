@@ -1,6 +1,8 @@
 //#define ZERO '\x00'
 #include <stdint.h>
 
+#define SEPARATOR "\x4D"
+
 #define MESSAGE_CONTROL 1
 #define MESSAGE_MODE 2
 #define MESSAGE_PARAM 3
@@ -10,7 +12,7 @@
 #define MESSAGE_ACK 7
 //define message types...
 
-
+#define ACK_TIMEOUT 100 //milliseconds
 //Messages to send
 typedef struct {
   //int8_t separator;
@@ -39,7 +41,7 @@ typedef struct {
 
 //Messages to receive
 typedef struct {
-  char debug[20];
+  char debug[30];
 } PayloadDebug;
 
 /*

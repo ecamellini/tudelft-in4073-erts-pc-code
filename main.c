@@ -8,6 +8,7 @@
 #include "communication.h"
 #include "message_handler.h"
 #include "joystick.h"
+#include "ack_queue.h"
 
 #define JOYSTICK "/dev/input/js0"
 #define COMMAND_PERIOD 50 //milliseconds
@@ -39,7 +40,7 @@ void send_params(){
   Message *m = new_message(MESSAGE_PARAM, payload);
   /*printf("SENT MESSAGE:\n\r");
   dump_msg(m);*/
-  send_message(m);
+  send_message(m, 1); //Ack
 }
 void change_mode(uint8_t md){
   mode = md;
@@ -47,7 +48,7 @@ void change_mode(uint8_t md){
   Message *m = new_message(MESSAGE_MODE, payload);
   /*printf("SENT MESSAGE:\n\r");
   dump_msg(m);*/
-  send_message(m);
+  send_message(m, 1); //Ack
 }
 
 void send_commands(){
@@ -55,7 +56,7 @@ void send_commands(){
   Message *m = new_message(MESSAGE_CONTROL, payload);
   /*printf("SENT MESSAGE:\n\r");
   dump_msg(m);*/
-  send_message(m);
+  send_message(m, 0); //No ack
 }
 
 void print_joystick_readings(){
@@ -75,6 +76,7 @@ void print_status(){
   printf("Lift trim: %d, Roll trim: %d, Pitch trim: %d, Yaw trim: %d\n\r",(int16_t)k_lift,(int16_t)k_roll,(int16_t)k_pitch,(int16_t)k_yaw);
   printf("p: %d, p1: %d, p1: %d\n\r",p,p1,p2);
   printf("Mode: %d\n\r", mode);
+  print_telemetry();
 }
 
 int main(int argc, char** argv){
@@ -101,12 +103,23 @@ int main(int argc, char** argv){
   term_initio();
   open_fpga();
   //printf("Fpga_connected: %d", fpga_connected());
-  struct timeval start, current;
-  double elapsedTime;
-  gettimeofday(&start, NULL);
+  struct timeval command_period_start, ack_period_start, no_connection_start, current;
+  double command_period_time;
+  double ack_period_time;
+  double no_connection_time;
+  gettimeofday(&command_period_start, NULL);
+  gettimeofday(&ack_period_start, NULL);
+  gettimeofday(&no_connection_start, NULL);
   i = 0;
 
   for (;;) {
+
+    if(no_connection_time > CONNECTION_TIMEOUT){
+      printf("Connection lost...\n\r");
+      term_exitio();
+      close_fpga();
+      exit(0);
+    }
 
     if(fpga_connected()){
       if ((c = fpga_getchar_nb()) != -1) {
@@ -121,6 +134,7 @@ int main(int argc, char** argv){
             handle_message(m);
             m = NULL;
           }
+          gettimeofday(&no_connection_start, NULL);
         }
       }
     }
@@ -232,18 +246,32 @@ int main(int argc, char** argv){
 
     }
 
-    //Joystick
 
+    //Timers
     gettimeofday(&current, NULL);
-    elapsedTime = (current.tv_sec - start.tv_sec) * 1000.0;
-    elapsedTime += (current.tv_usec - start.tv_usec) / 1000.0;
-    //printf("%.04f \n\r", elapsedTime);
+    command_period_time = (current.tv_sec - command_period_start.tv_sec) * 1000.0;
+    command_period_time += (current.tv_usec - command_period_start.tv_usec) / 1000.0;
 
-    //j = elapsedTime / 1000;
+    ack_period_time = (current.tv_sec - ack_period_start.tv_sec) * 1000.0;
+    ack_period_time += (current.tv_usec - ack_period_start.tv_usec) / 1000.0;
+
+    no_connection_time = (current.tv_sec - no_connection_start.tv_sec) * 1000.0;
+    no_connection_time += (current.tv_usec - no_connection_start.tv_usec) / 1000.0;
+
+    if(ack_period_time > ACK_TIMEOUT){
+      resend_ack_queue_head();
+      //print_ack_queue();
+      gettimeofday(&ack_period_start, NULL);
+    }
+    //printf("%.04f \n\r", command_period_time);
+
+    //j = command_period_time / 1000;
     //printf("%d\r\n", j);
 
-    if(elapsedTime > COMMAND_PERIOD){
-      gettimeofday(&start, NULL);
+
+    //Joystick
+    if(command_period_time > COMMAND_PERIOD){
+      gettimeofday(&command_period_start, NULL);
       if(joystick_connected){
         while (read(fd_joy, &js, sizeof(struct js_event)) == sizeof(struct js_event))  {
 
@@ -278,10 +306,10 @@ int main(int argc, char** argv){
       }
       send_commands();
     }
-
+/*
     print_status();
     system("clear");
-    
+*/
   }
 }
 
