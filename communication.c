@@ -158,7 +158,16 @@ int	term_getchar()
 void send_message(Message *m, int ack_enqueue){
 	write(fd_fpga, SEPARATOR, 1);
 	write(fd_fpga, &m->type, 1);
-	write(fd_fpga, m->payload, get_payload_size(m->type));
+	//write(fd_fpga, m->payload, get_payload_size(m->type));
+	int i;
+	if(get_payload_size(m->type) == 1)
+		write(fd_fpga, m->payload, 1);
+	else{
+		unsigned char *p = (unsigned char *) m->payload;
+	  for(i=0; i < get_payload_size(m->type); i = i+2) //WRITE IN BIG ENDIAN
+		  write(fd_fpga, p[i+1], 1);
+		  write(fd_fpga, p[i], 1);
+  }
 	write(fd_fpga, &m->check, 1);
 	//if(m->type == MESSAGE_MODE || m->type == MESSAGE_PARAM)
 	if(ack_enqueue)
