@@ -259,8 +259,8 @@ int main(int argc, char** argv){
     no_connection_time += (current.tv_usec - no_connection_start.tv_usec) / 1000.0;
 
     if(ack_period_time > ACK_TIMEOUT){
-      resend_ack_queue_head();
-      //print_ack_queue();
+      resend_ack_queue();
+      print_ack_queue();
       gettimeofday(&ack_period_start, NULL);
     }
     //printf("%.04f \n\r", command_period_time);

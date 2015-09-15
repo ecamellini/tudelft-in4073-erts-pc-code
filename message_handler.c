@@ -16,8 +16,8 @@ void write_log(Message *m){
 	//WRITE LOG TO FILE...
 }
 
-void handle_ack(){
-	Message *acked = remove_ack_queue_head();
+void handle_ack(Message *m){
+	Message *acked = acknowledge(((PayloadAck *) m->payload)->ack_type);
 	if(acked != NULL){
 		printf("Ack received for: \n\r");
 		dump_msg(acked);
@@ -36,7 +36,7 @@ void handle_message(Message *m){
 			break;
 
 		case MESSAGE_ACK:
-		  handle_ack();
+		  handle_ack(m);
 			break;
 
 		case MESSAGE_LOG:

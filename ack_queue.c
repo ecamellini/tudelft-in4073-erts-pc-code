@@ -1,65 +1,74 @@
+/*------------------------------------------------------------
+* AUTHOR: Eric Camellini
+*------------------------------------------------------------
+*/
+
 #include <stdio.h>
 #include <stdlib.h>
 #include "protocol.h"
 
-struct MsgNode {
-	Message* message;
-	struct MsgNode* next;
-};
+#define QUEUE_SIZE 2
 
-struct MsgNode* head = NULL;
-struct MsgNode* tail = NULL;
+/*------------------------------------------------------------
+* The queue can contain only one message for every type, because only the most
+* recent is relevant. There are only 2 kinds of messages that must be
+* acknowledged by the fpga: MODE and PARAM.
+* Control messages don't need to be acknowledged because they are periodic.
+*------------------------------------------------------------
+*/
+Message* queue[QUEUE_SIZE] = {NULL /*MESSAGE_MODE slot*/,
+                              NULL /*MESSAGE_PARAM slot*/};
 
+int queue_slot[MESSAGE_TYPES + 1] = {-1, -1, 0, 1, -1, -1, -1, -1};
+
+
+/*__Author: Eric Camellini__
+Puts a message in the correct ack waiting slot determined by its type*/
 void insert_into_ack_queue(Message *m){
-	struct MsgNode* temp =
-		(struct MsgNode*)malloc(sizeof(struct MsgNode));
-	temp->message = m;
-	temp->next = NULL;
-	if(head == NULL && tail == NULL){
-		tail = head = temp;
-		return;
-	}
-	tail->next = temp;
-	tail = temp;
+	queue[queue_slot[m->type]] = m;
 }
 
-Message *remove_ack_queue_head(){
-  struct MsgNode* temp = head;
-  Message *m;
 
-	if(head == NULL) {
-		return NULL;
-	}
-	if(head == tail) {
-		head = tail = NULL;
-	}
-	else {
-		head = head->next;
-	}
-  m = temp->message;
-	free(temp);
-  return m;
+/*__Author: Eric Camellini__
+Removes a message of a specific type from the queue, because the related
+acknowledgement arrived.*/
+Message *acknowledge(uint8_t type){
+  Message *t = queue[queue_slot[type]];
+  queue[queue_slot[type]] = NULL;
+  return t;
 }
 
+
+/*__Author: Eric Camellini__
+Returns 1 if there are no messages that must be acknowledged.*/
 int is_ack_queue_empty(){
-  if(head == NULL)
-    return 1;
-  else
-    return 0;
+  int i;
+  for(i = 0; i < QUEUE_SIZE; i++)
+    if(queue[i] != NULL)
+      return 0;
+
+  return 1;
 }
 
-void resend_ack_queue_head(){
-  if(head != NULL){
-    printf("Resending queue head:\n\r");
-    send_message(head->message, 0);
+
+/*__Author: Eric Camellini__
+Resends all the unacknowledged messages.*/
+void resend_ack_queue(){
+  if(!is_ack_queue_empty){
+    printf("Resending ack queue.\n\r");
+    int i;
+    for(i = 0; i < QUEUE_SIZE; i++)
+      if(queue[i] != NULL)
+        send_message(queue[i], 0);
   }
 }
 
+
+/*__Author: Eric Camellini__
+Prints the messages that are in the ack queue.*/
 void print_ack_queue() {
-	struct MsgNode* temp = head;
-	while(temp != NULL) {
-		dump_msg(temp->message);
-		temp = temp->next;
-	}
-	printf("\n\r");
+  int i;
+  for(i = 0; i < QUEUE_SIZE; i++)
+    if(queue[i] != NULL)
+      dump_msg(queue[i]);
 }

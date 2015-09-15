@@ -1,3 +1,8 @@
+/*------------------------------------------------------------
+* AUTHOR: Eric Camellini
+*------------------------------------------------------------
+*/
+
 #include <termios.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -14,9 +19,12 @@
 */
 int fd_fpga;
 int conn = 0;
-//http://stackoverflow.com/questions/448944/c-non-blocking-keyboard-input
+
 struct termios 	savetty;
 
+/*__Author: Eric Camellini__
+Initializes the terminal to receive user direct input (without the need
+to press enter).*/
 void	term_initio()
 {
 	struct termios tty;
@@ -37,11 +45,18 @@ void	term_initio()
 	*/
 }
 
+
+/*__Author: Eric Camellini__
+Goes back to the default terminal settings.*/
 void	term_exitio()
 {
 	tcsetattr(0, TCSANOW, &savetty);
 }
 
+
+/*__Author: Eric Camellini__
+checks if a key was pressed by the user.
+Source: //http://stackoverflow.com/questions/448944/c-non-blocking-keyboard-input*/
 int kbhit()
 {
     struct timeval tv = { 0L, 0L };
@@ -51,6 +66,10 @@ int kbhit()
     return select(1, &fds, NULL, NULL, &tv);
 }
 
+
+/*__Author: Eric Camellini__
+Gets the char corresponding to the key that the user pressed.
+Source: //http://stackoverflow.com/questions/448944/c-non-blocking-keyboard-input*/
 int getch()
 {
     int r;
@@ -62,6 +81,9 @@ int getch()
     }
 }
 
+
+/*__Author: Eric Camellini__
+Opens RS232 channel to communicate with the fpga, and sets its parameters*/
 void open_fpga(){
 	struct termios	tty;
 	//Fpga serial communication
@@ -98,10 +120,21 @@ void open_fpga(){
 	}
 }
 
+
+/*__Author: Eric Camellini__
+Closes the RS232 fpga channel.*/
 void close_fpga(){
 	close(fd_fpga);
 }
 
+
+/*------------------------------------------------------------
+* Communication
+*------------------------------------------------------------
+*/
+
+/*__Author: Eric Camellini__
+Reads a byte sent by the fpga over the RS232 channel in a non blocking way.*/
 int	fpga_getchar_nb()
 {
 	int 		result;
@@ -118,10 +151,9 @@ int	fpga_getchar_nb()
 	}
 }
 
-int fpga_connected(){
-	return conn;
-}
 
+/*__Author: Eric Camellini__
+Reads a byte sent by the fpga over the RS232 channel in a blocking way.*/
 int 	fpga_getchar()
 {
 	int 	c;
@@ -129,32 +161,18 @@ int 	fpga_getchar()
 	;
 	return c;
 }
-/*
-int	term_getchar_nb()
-{
-	static unsigned char 	line [2];
 
-	if (read(0,line,1)) // note: destructive read
-	return (int) line[0];
 
-	return -1;
+/*__Author: Eric Camellini__
+Returns 1 if the connection with the fpga is established correctly.*/
+int fpga_connected(){
+	return conn;
 }
-
-int	term_getchar()
-{
-	int    c;
-
-	while ((c = term_getchar_nb()) == -1)
-	;
-	return c;
-}
-*/
 
 /*------------------------------------------------------------
-* Message handling
+* Message sending and receiving
 *------------------------------------------------------------
 */
-
 void send_message(Message *m, int ack_enqueue){
 	write(fd_fpga, SEPARATOR, 1);
 	write(fd_fpga, &m->type, 1);
@@ -172,11 +190,6 @@ void send_message(Message *m, int ack_enqueue){
 	//if(m->type == MESSAGE_MODE || m->type == MESSAGE_PARAM)
 	if(ack_enqueue)
 		insert_into_ack_queue(m);
-}
-
-void send_ack(){
-	write(fd_fpga, SEPARATOR, 1);
-	write(fd_fpga, MESSAGE_ACK, 1);
 }
 
 Message *receive_message(){

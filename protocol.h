@@ -3,6 +3,8 @@
 
 #define SEPARATOR "\x4D"
 
+#define MESSAGE_TYPES 7
+
 #define MESSAGE_CONTROL 1
 #define MESSAGE_MODE 2
 #define MESSAGE_PARAM 3
@@ -44,6 +46,9 @@ typedef struct {
   char debug[30];
 } PayloadDebug;
 
+typedef struct {
+  uint8_t ack_type;
+} PayloadAck;
 /*
 typedef struct {
 
