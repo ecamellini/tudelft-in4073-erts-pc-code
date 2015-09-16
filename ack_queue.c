@@ -68,7 +68,8 @@ void resend_ack_queue(){
 Prints the messages that are in the ack queue.*/
 void print_ack_queue() {
   int i;
-  for(i = 0; i < QUEUE_SIZE; i++)
-    if(queue[i] != NULL)
-      dump_msg(queue[i]);
+  for(i = 0; i < QUEUE_SIZE; i++) {
+    //if(queue[i] != NULL)
+      //dump_msg(queue[i]);
+  }
 }

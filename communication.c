@@ -1,7 +1,7 @@
 /*------------------------------------------------------------
-* AUTHOR: Eric Camellini
-*------------------------------------------------------------
-*/
+ * AUTHOR: Eric Camellini
+ *------------------------------------------------------------
+ */
 
 #include <termios.h>
 #include <stdio.h>
@@ -14,9 +14,9 @@
 #include "ack_queue.h"
 
 /*------------------------------------------------------------
-* Communication setup
-*------------------------------------------------------------
-*/
+ * Communication setup
+ *------------------------------------------------------------
+ */
 int fd_fpga;
 int conn = 0;
 
@@ -42,7 +42,7 @@ void	term_initio()
 	tty.c_cc[VMIN] = 0;
 
 	tcsetattr(0, TCSANOW, &tty);
-	*/
+	 */
 }
 
 
@@ -59,11 +59,11 @@ checks if a key was pressed by the user.
 Source: //http://stackoverflow.com/questions/448944/c-non-blocking-keyboard-input*/
 int kbhit()
 {
-    struct timeval tv = { 0L, 0L };
-    fd_set fds;
-    FD_ZERO(&fds);
-    FD_SET(0, &fds);
-    return select(1, &fds, NULL, NULL, &tv);
+	struct timeval tv = { 0L, 0L };
+	fd_set fds;
+	FD_ZERO(&fds);
+	FD_SET(0, &fds);
+	return select(1, &fds, NULL, NULL, &tv);
 }
 
 
@@ -72,13 +72,13 @@ Gets the char corresponding to the key that the user pressed.
 Source: //http://stackoverflow.com/questions/448944/c-non-blocking-keyboard-input*/
 int getch()
 {
-    int r;
-    unsigned char c;
-    if ((r = read(0, &c, sizeof(c))) < 0) {
-        return r;
-    } else {
-        return c;
-    }
+	int r;
+	unsigned char c;
+	if ((r = read(0, &c, sizeof(c))) < 0) {
+		return r;
+	} else {
+		return c;
+	}
 }
 
 
@@ -94,7 +94,7 @@ void open_fpga(){
 		fd_fpga = 2;
 		printf("Using stderr instead.\n\r");
 	}else{
-	  printf("Fpga communication successfully opened.\n\r");
+		printf("Fpga communication successfully opened.\n\r");
 		conn = 1;
 
 
@@ -129,9 +129,9 @@ void close_fpga(){
 
 
 /*------------------------------------------------------------
-* Communication
-*------------------------------------------------------------
-*/
+ * Communication
+ *------------------------------------------------------------
+ */
 
 /*__Author: Eric Camellini__
 Reads a byte sent by the fpga over the RS232 channel in a non blocking way.*/
@@ -142,11 +142,11 @@ int	fpga_getchar_nb()
 	result = read(fd_fpga, &c, 1);
 
 	if (result == 0)
-	return -1;
+		return -1;
 	else
 	{
 		if(result != 1)
-		exit(0);
+			exit(0);
 		return (int) c;
 	}
 }
@@ -158,7 +158,7 @@ int 	fpga_getchar()
 {
 	int 	c;
 	while ((c = fpga_getchar_nb()) == -1)
-	;
+		;
 	return c;
 }
 
@@ -170,9 +170,9 @@ int fpga_connected(){
 }
 
 /*------------------------------------------------------------
-* Message sending and receiving
-*------------------------------------------------------------
-*/
+ * Message sending and receiving
+ *------------------------------------------------------------
+ */
 void send_message(Message *m, int ack_enqueue){
 	write(fd_fpga, SEPARATOR, 1);
 	write(fd_fpga, &m->type, 1);
@@ -182,10 +182,11 @@ void send_message(Message *m, int ack_enqueue){
 		write(fd_fpga, m->payload, 1);
 	else{
 		unsigned char *p = (unsigned char *) m->payload;
-	  for(i=0; i < get_payload_size(m->type); i = i+2) //WRITE IN BIG ENDIAN
-		  write(fd_fpga, p[i+1], 1);
-		  write(fd_fpga, p[i], 1);
-  }
+		for(i=0; i < get_payload_size(m->type); i = i+2) { //WRITE IN BIG ENDIAN
+			write(fd_fpga, &p[i+1], 1);
+			write(fd_fpga, &p[i], 1);
+		}
+	}
 	write(fd_fpga, &m->check, 1);
 	//if(m->type == MESSAGE_MODE || m->type == MESSAGE_PARAM)
 	if(ack_enqueue)
@@ -200,23 +201,23 @@ Message *receive_message(){
 	int i;
 
 	for(i=0; i < size; i++)
-	  payload[i] = fpga_getchar();
+		payload[i] = fpga_getchar();
 
 	m->payload = payload;
 	unsigned char checksum = fpga_getchar();
 	m->check = calculate_checksum(m);
 	if(m->check != checksum)
-	  return NULL; //Checksum mismatch
+		return NULL; //Checksum mismatch
 	else
-	  return m;
+		return m;
 }
 
 /*------------------------------------------------------------
-* Test main
-*------------------------------------------------------------
-*/
+ * Test main
+ *------------------------------------------------------------
+ */
 /*
 int main(int argc, char** argv){
 
 }
-*/
+ */

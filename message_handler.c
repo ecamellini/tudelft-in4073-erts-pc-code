@@ -20,14 +20,14 @@ void handle_ack(Message *m){
 	Message *acked = acknowledge(((PayloadAck *) m->payload)->ack_type);
 	if(acked != NULL){
 		printf("Ack received for: \n\r");
-		dump_msg(acked);
+		//dump_msg(acked);
 	}else
 		printf("Unexpected ack, ignored\n\r");
 }
 
 void handle_message(Message *m){
-	printf("RECEIVED MESSAGE:\n\r");
-  dump_msg(m);
+	//printf("RECEIVED MESSAGE:\n\r");
+  //dump_msg(m);
 
 	switch (m->type) {
 
@@ -44,6 +44,6 @@ void handle_message(Message *m){
 			break;
 
 		case MESSAGE_DEBUG:
-			printf("%s\n\r", (char *) m->payload);
+			printf("%s", (char *) m->payload);
 	}
 }
