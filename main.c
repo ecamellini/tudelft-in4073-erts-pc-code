@@ -11,7 +11,7 @@
 #include "ack_queue.h"
 
 #define JOYSTICK "/dev/input/js0"
-#define COMMAND_PERIOD 100 //milliseconds
+#define COMMAND_PERIOD 50 //milliseconds
 #define ACTUATOR_MAX 0x03ff
 #define KB_CHANGE_COMMAND 50 //how much the offset changes each keyboard hit for commands
 #define KB_CHANGE_PARAMS 1 //how much the offset changes each keyboard hit for parameter settings
@@ -89,8 +89,10 @@ int main(int argc, char** argv){
 	int fd_joy;
 
 	if ((fd_joy = open(JOYSTICK, O_RDONLY)) < 0) {
-		perror("Joystick not connected or not functioning:");
+		perror("Joystick not connected or not functioning:\n\r");
 		joystick_connected = false;
+	} else {
+		printf("Joystick connected successfully\n\r");
 	}
 
 	fcntl(fd_joy, F_SETFL, O_NONBLOCK);
@@ -116,11 +118,13 @@ int main(int argc, char** argv){
 
 	for (;;) {
 
-		if(no_connection_time > CONNECTION_TIMEOUT){
-			printf("Connection lost...\n\r");
-			term_exitio();
-			close_fpga();
-			exit(0);
+		if(CONNECTION_TIMEOUT != 0) { //SET TO 0 TO DISABLE
+			if(no_connection_time > CONNECTION_TIMEOUT){
+				printf("Connection lost...\n\r");
+				term_exitio();
+				close_fpga();
+				exit(0);
+			}
 		}
 
 		if(fpga_connected()){
@@ -296,7 +300,7 @@ int main(int argc, char** argv){
 				}
 
 				//print_joystick_readings();
-				j_lift = axis[3];
+				j_lift = -(axis[3]/2 + 1) + 16384;
 				j_roll = -axis[0];
 				j_pitch = axis[1];
 				j_yaw = axis[2];
@@ -309,10 +313,10 @@ int main(int argc, char** argv){
 			}
 			send_commands();
 		}
-		/*
+/*
     print_status();
     system("clear");
-		 */
+*/
 	}
 }
 

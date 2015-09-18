@@ -1,5 +1,5 @@
 #define USB "/dev/ttyUSB0"
-#define CONNECTION_TIMEOUT 10000 //ms
+#define CONNECTION_TIMEOUT 2000 //ms
 
 void	term_initio();
 void	term_exitio();

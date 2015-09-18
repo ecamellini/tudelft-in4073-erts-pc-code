@@ -3,13 +3,14 @@
 #include "ack_queue.h"
 
 //Telemetry params tel1 resp_time....
+int n_tel = 0;
 
 void set_telemetry_params(Message *m){
-	//Set them...
+	n_tel++;
 }
 
 void print_telemetry(){
-	printf("TELEMETRY DATA...\n\r");
+	printf("TELEMETRY MESSAGES RECEIVED: %d\n\r", n_tel);
 }
 
 void write_log(Message *m){
