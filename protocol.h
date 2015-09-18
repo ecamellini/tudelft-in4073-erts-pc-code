@@ -3,15 +3,17 @@
 
 #define SEPARATOR "\x4D"
 
-#define MESSAGE_TYPES 7
+#define MESSAGE_TYPES 9
 
 #define MESSAGE_CONTROL 1
 #define MESSAGE_MODE 2
 #define MESSAGE_PARAM 3
 #define MESSAGE_DEBUG 4
 #define MESSAGE_TELEMETRY 5
-#define MESSAGE_LOG 6
-#define MESSAGE_ACK 7
+#define MESSAGE_ACK 6
+#define MESSAGE_START_LOG 7
+#define MESSAGE_REQUEST_LOG 8
+#define MESSAGE_LOG_SENSORS 9
 //define message types...
 
 #define ACK_TIMEOUT 100 //milliseconds

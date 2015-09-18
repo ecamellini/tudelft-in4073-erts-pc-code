@@ -1,6 +1,7 @@
 #include "protocol.h"
 #include "stdio.h"
 #include "ack_queue.h"
+#include "logger.h"
 
 //Telemetry params tel1 resp_time....
 int n_tel = 0;
@@ -11,10 +12,6 @@ void set_telemetry_params(Message *m){
 
 void print_telemetry(){
 	printf("TELEMETRY MESSAGES RECEIVED: %d\n\r", n_tel);
-}
-
-void write_log(Message *m){
-	//WRITE LOG TO FILE...
 }
 
 void handle_ack(Message *m){
@@ -40,8 +37,8 @@ void handle_message(Message *m){
 		  handle_ack(m);
 			break;
 
-		case MESSAGE_LOG:
-			write_log(m);
+		case MESSAGE_LOG_SENSORS:
+			log_sensors_line(m);
 			break;
 
 		case MESSAGE_DEBUG:

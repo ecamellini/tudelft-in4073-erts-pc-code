@@ -19,7 +19,16 @@
 Message* queue[QUEUE_SIZE] = {NULL /*MESSAGE_MODE slot*/,
                               NULL /*MESSAGE_PARAM slot*/};
 
-int queue_slot[MESSAGE_TYPES + 1] = {-1, -1, 0, 1, -1, -1, -1, -1};
+int queue_slot[MESSAGE_TYPES + 1] =  {-1 /*nothing*/,
+																		  -1 /*control*/,
+																			 0 /*mode*/,
+																			 1 /*param*/,
+																			-1 /*debug*/,
+																			-1 /*telemetry ??? */,
+																			-1 /*ack*/,
+																			-1 /*start log*/,
+																		  -1 /*request log*/,
+																		 	-1 /*log sensors*/};
 
 
 /*__Author: Eric Camellini__

@@ -6,7 +6,16 @@
 #include <stdio.h>
 #include "protocol.h"
 
-int payload_size[MESSAGE_TYPES + 1] = {0, 8, 1, 6, 30, 1 /*telemetry?*/, 100 /*log?*/, 1 /*ack*/};
+int payload_size[MESSAGE_TYPES + 1] = {0 /*nothing*/,
+																			 8 /*control*/,
+																			 1 /*mode*/,
+																			 6 /*param*/,
+																			 30 /*debug*/,
+																			 1 /*telemetry ??? */,
+																			 1 /*ack*/,
+																			 0 /*start log*/,
+																		   0 /*request log*/,
+																		 	 16 /*log sensors*/};
 
 
 /*__Author: Eric Camellini__
