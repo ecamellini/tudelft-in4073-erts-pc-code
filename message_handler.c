@@ -17,10 +17,11 @@ void print_telemetry(){
 void handle_ack(Message *m){
 	Message *acked = acknowledge(((PayloadAck *) m->payload)->ack_type);
 	if(acked != NULL){
-		printf("Ack received for: \n\r");
+		printf("Ack received for msg type %d \n\r", acked->type);
 		//dump_msg(acked);
-	}else
+	}else{
 		printf("Unexpected ack, ignored\n\r");
+	}
 }
 
 void handle_message(Message *m){
@@ -38,7 +39,7 @@ void handle_message(Message *m){
 			break;
 
 		case MESSAGE_LOG_SENSORS:
-			log_sensors_line(m);
+			log_sensors_line((PayloadLogSensors *) m->payload);
 			break;
 
 		case MESSAGE_DEBUG:

@@ -1,2 +1,2 @@
 
-void log_sensors_line(Message *m);
+void log_sensors_line(PayloadLogSensors *p);

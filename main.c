@@ -61,6 +61,18 @@ void send_commands(){
 	send_message(m, 0); //No ack
 }
 
+void start_logging(){
+	Message *m = new_message(MESSAGE_START_LOG, NULL);
+	printf("Sending LOG START message.\n\r");
+	send_message(m, 1);
+}
+
+void log_request(){
+	Message *m = new_message(MESSAGE_REQUEST_LOG, NULL);
+	printf("Sending LOG REQUEST message.\n\r");
+	send_message(m, 1);
+}
+
 void print_joystick_readings(){
 	int i;
 	//printf("%5d   ",t); time
@@ -202,7 +214,16 @@ int main(int argc, char** argv){
 					change_mode(5);
 					break;
 
-					//LIFT, YAW
+				//LOGGING
+				case  '8':
+					start_logging();
+					break;
+
+				case  '9':
+					log_request();
+					break;
+					
+				//LIFT, YAW
 				case 'a':
 					k_lift += KB_CHANGE_COMMAND;
 					send_commands();
@@ -267,7 +288,7 @@ int main(int argc, char** argv){
 
 		if(ack_period_time > ACK_TIMEOUT){
 			resend_ack_queue();
-			print_ack_queue();
+			//print_ack_queue();
 			gettimeofday(&ack_period_start, NULL);
 		}
 		//printf("%.04f \n\r", command_period_time);

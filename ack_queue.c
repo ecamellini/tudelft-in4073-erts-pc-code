@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include "protocol.h"
 
-#define QUEUE_SIZE 2
+//#define QUEUE_SIZE 4
 
 /*------------------------------------------------------------
 * The queue can contain only one message for every type, because only the most
@@ -16,8 +16,7 @@
 * Control messages don't need to be acknowledged because they are periodic.
 *------------------------------------------------------------
 */
-Message* queue[QUEUE_SIZE] = {NULL /*MESSAGE_MODE slot*/,
-                              NULL /*MESSAGE_PARAM slot*/};
+Message* queue[MESSAGE_TYPES + 1] = { NULL };
 
 int queue_slot[MESSAGE_TYPES + 1] =  {-1 /*nothing*/,
 																		  -1 /*control*/,
@@ -26,15 +25,15 @@ int queue_slot[MESSAGE_TYPES + 1] =  {-1 /*nothing*/,
 																			-1 /*debug*/,
 																			-1 /*telemetry ??? */,
 																			-1 /*ack*/,
-																			-1 /*start log*/,
-																		  -1 /*request log*/,
+																			 2 /*start log*/,
+																		   3 /*request log*/,
 																		 	-1 /*log sensors*/};
 
 
 /*__Author: Eric Camellini__
 Puts a message in the correct ack waiting slot determined by its type*/
 void insert_into_ack_queue(Message *m){
-	queue[queue_slot[m->type]] = m;
+	queue[m->type] = m;
 }
 
 
@@ -42,8 +41,8 @@ void insert_into_ack_queue(Message *m){
 Removes a message of a specific type from the queue, because the related
 acknowledgement arrived.*/
 Message *acknowledge(uint8_t type){
-  Message *t = queue[queue_slot[type]];
-  queue[queue_slot[type]] = NULL;
+  Message *t = queue[type];
+  queue[type] = NULL;
   return t;
 }
 
@@ -52,7 +51,7 @@ Message *acknowledge(uint8_t type){
 Returns 1 if there are no messages that must be acknowledged.*/
 int is_ack_queue_empty(){
   int i;
-  for(i = 0; i < QUEUE_SIZE; i++)
+  for(i = 1; i < MESSAGE_TYPES; i++)
     if(queue[i] != NULL)
       return 0;
 
@@ -66,7 +65,7 @@ void resend_ack_queue(){
   if(!is_ack_queue_empty){
     printf("Resending ack queue.\n\r");
     int i;
-    for(i = 0; i < QUEUE_SIZE; i++)
+    for(i = 1; i < MESSAGE_TYPES; i++)
       if(queue[i] != NULL)
         send_message(queue[i], 0);
   }
@@ -77,8 +76,8 @@ void resend_ack_queue(){
 Prints the messages that are in the ack queue.*/
 void print_ack_queue() {
   int i;
-  for(i = 0; i < QUEUE_SIZE; i++) {
-    //if(queue[i] != NULL)
-      //dump_msg(queue[i]);
+  for(i = 1; i < MESSAGE_TYPES; i++) {
+    if(queue[i] != NULL)
+      dump_msg(queue[i]);
   }
 }
