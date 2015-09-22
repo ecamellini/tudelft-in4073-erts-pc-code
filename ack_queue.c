@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "protocol.h"
+#include "communication.h"
 
 //#define QUEUE_SIZE 4
 
@@ -62,7 +63,7 @@ int is_ack_queue_empty(){
 /*__Author: Eric Camellini__
 Resends all the unacknowledged messages.*/
 void resend_ack_queue(){
-  if(!is_ack_queue_empty){
+  if(!is_ack_queue_empty()){
     printf("Resending ack queue.\n\r");
     int i;
     for(i = 1; i < MESSAGE_TYPES; i++)

@@ -1,3 +1,4 @@
+#include <string.h>
 #include "protocol.h"
 #include "stdio.h"
 #include "ack_queue.h"
@@ -7,6 +8,7 @@
 //Telemetry params tel1 resp_time....
 int n_tel = 0;
 char buf[SCROLL_WIDTH];
+char *str;
 
 void set_telemetry_params(Message *m){
 	n_tel++;
@@ -47,6 +49,7 @@ void handle_message(Message *m){
 			break;
 
 		case MESSAGE_DEBUG:
-			print_scroll((char *) m->payload, CYAN_BLACK);
+		  str = ((char *) m->payload);
+			print_scroll(str, CYAN_BLACK);
 	}
 }

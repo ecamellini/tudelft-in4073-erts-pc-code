@@ -3,6 +3,7 @@
 #include <errno.h>
 #include <stdbool.h>
 #include <fcntl.h>
+#include <unistd.h>
 #include <sys/time.h>
 #include "protocol.h"
 #include "communication.h"
@@ -35,9 +36,14 @@ uint16_t j_yaw = 0;
 
 int mode = 0;
 
+bool j_conn = 1;
+
 int	axis[6];
 int	button[12];
 
+int joystick_connected(){
+	return j_conn;
+}
 void send_params(){
 	PayloadParam *payload = new_payload_param(p, p1, p2);
 	Message *m = new_message(MESSAGE_PARAM, payload);
@@ -90,6 +96,8 @@ void print_status(){
 	mvwprintw(get_status_window(),1,0,"Lift trim: %d, Roll trim: %d, Pitch trim: %d, Yaw trim: %d\n\r",(int16_t)k_lift,(int16_t)k_roll,(int16_t)k_pitch,(int16_t)k_yaw);
 	mvwprintw(get_status_window(),2,0,"p: %d, p1: %d, p1: %d\n\r",p,p1,p2);
 	mvwprintw(get_status_window(),3,0,"Mode: %d\n\r", mode);
+ 	mvwprintw(get_status_window(),5,0,"Fpga Connected: %s", fpga_connected() == 1 ? "Yes" : "No");
+	mvwprintw(get_status_window(),6,0,"Joystick Connected: %s", joystick_connected() == 1 ? "Yes" : "No");
 	wrefresh(get_status_window());
 	//print_telemetry();
 }
@@ -106,13 +114,10 @@ void end(){
 int main(int argc, char** argv){
 
 	//JOYSTICK INIT
-	bool joystick_connected = true;
 	struct js_event js;
 	int fd_joy;
 	//--------------
 
-	int i, j;
-	int m_seconds = 0;
 	char c;
 	char ch;
 	char buf[SCROLL_WIDTH];
@@ -130,7 +135,7 @@ int main(int argc, char** argv){
 
 	if ((fd_joy = open(JOYSTICK, O_RDONLY)) < 0) {
 		//print_scroll("Joystick not connected.", RED_BLACK);
-		joystick_connected = false;
+		j_conn = false;
 	} else {
 		//mvprintw(1,1,"Joystick connected.");
 	}
@@ -143,7 +148,6 @@ int main(int argc, char** argv){
 	gettimeofday(&command_period_start, NULL);
 	gettimeofday(&ack_period_start, NULL);
 	gettimeofday(&no_connection_start, NULL);
-	i = 0;
 
 	for (;;) {
 
@@ -306,7 +310,7 @@ int main(int argc, char** argv){
 		//Joystick
 		if(command_period_time > COMMAND_PERIOD){
 			gettimeofday(&command_period_start, NULL);
-			if(joystick_connected){
+			if(joystick_connected()){
 				while (read(fd_joy, &js, sizeof(struct js_event)) == sizeof(struct js_event))  {
 
 					// register data
