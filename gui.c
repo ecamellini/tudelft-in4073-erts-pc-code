@@ -17,6 +17,8 @@ void gui_init(){
   start_color();
   init_pair(RED_BLACK, COLOR_RED/*fg*/, COLOR_BLACK/*bg*/);
   init_pair(YELLOW_BLACK, COLOR_YELLOW/*fg*/, COLOR_BLACK/*bg*/);
+  init_pair(GREEN_BLACK, COLOR_GREEN/*fg*/, COLOR_BLACK/*bg*/);
+  init_pair(CYAN_BLACK, COLOR_CYAN/*fg*/, COLOR_BLACK/*bg*/);
   scroll_win = newwin(SCROLL_HEIGHT, SCROLL_WIDTH, SCROLL_Y, SCROLL_X);
   commands = newwin(COMMANDS_HEIGHT, COMMANDS_WIDTH, COMMANDS_Y, COMMANDS_X);
 }

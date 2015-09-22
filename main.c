@@ -41,39 +41,37 @@ int	button[12];
 void send_params(){
 	PayloadParam *payload = new_payload_param(p, p1, p2);
 	Message *m = new_message(MESSAGE_PARAM, payload);
-	/*printf("SENT MESSAGE:\n\r");
-  dump_msg(m);*/
+	//dump_msg(m);
 	send_message(m, 1); //Ack
 }
 void change_mode(uint8_t md){
 	mode = md;
 	PayloadMode *payload = new_payload_mode(md);
 	Message *m = new_message(MESSAGE_MODE, payload);
-	/*printf("SENT MESSAGE:\n\r");
-  dump_msg(m);*/
+	//dump_msg(m);
 	send_message(m, 1); //Ack
 }
 
 void send_commands(){
 	PayloadControl *payload = new_payload_control(j_lift + k_lift, j_roll + k_roll, j_pitch + k_pitch, j_yaw + k_yaw);
 	Message *m = new_message(MESSAGE_CONTROL, payload);
-	/*printf("SENT MESSAGE:\n\r");
-  dump_msg(m);*/
+	//dump_msg(m);
 	send_message(m, 0); //No ack
 }
 
 void start_logging(){
 	Message *m = new_message(MESSAGE_START_LOG, NULL);
-	printf("Sending LOG START message.\n\r");
+	print_scroll("Sending LOG START message.", GREEN_BLACK);
 	send_message(m, 1);
 }
 
 void log_request(){
 	Message *m = new_message(MESSAGE_REQUEST_LOG, NULL);
-	printf("Sending LOG REQUEST message.\n\r");
+	print_scroll("Sending LOG REQUEST message.", GREEN_BLACK);
 	send_message(m, 1);
 }
 
+/*
 void print_joystick_readings(){
 	int i;
 	//printf("%5d   ",t); time
@@ -85,6 +83,7 @@ void print_joystick_readings(){
 		printf("%d ",button[i]);
 	}
 }
+*/
 
 void print_status(){
 	mvwprintw(get_status_window(),0,0,"Lift: %d, Roll: %d, Pitch: %d, Yaw: %d\n\r",(int16_t)j_lift,(int16_t)j_roll,(int16_t)j_pitch,(int16_t)j_yaw);
@@ -107,6 +106,7 @@ int main(int argc, char** argv){
 	int m_seconds = 0;
 	char c;
 	char ch;
+	char buf[SCROLL_WIDTH];
 	Message *m;
 
 	//term_initio();
@@ -116,18 +116,17 @@ int main(int argc, char** argv){
 	if(fpga_connected()){
 		//mvprintw(0,1,"Fpga connected.");
 	}else{
-		print_scroll("Fpga not connected.", RED_BLACK);
+		//print_scroll("Fpga not connected.", RED_BLACK);
 	}
 
 	if ((fd_joy = open(JOYSTICK, O_RDONLY)) < 0) {
-		print_scroll("Joystick not connected.", RED_BLACK);
+		//print_scroll("Joystick not connected.", RED_BLACK);
 		joystick_connected = false;
 	} else {
 		//mvprintw(1,1,"Joystick connected.");
 	}
 
 	fcntl(fd_joy, F_SETFL, O_NONBLOCK);
-	//printf("Fpga_connected: %d", fpga_connected());
 	struct timeval command_period_start, ack_period_start, no_connection_start, current;
 	double command_period_time;
 	double ack_period_time;
@@ -140,7 +139,7 @@ int main(int argc, char** argv){
 	for (;;) {
 
 		if(CONNECTION_TIMEOUT != 0) { //SET TO 0 TO DISABLE
-			if(no_connection_time > CONNECTION_TIMEOUT){
+			if((no_connection_time > CONNECTION_TIMEOUT) && fpga_connected()){
 				print_scroll("Connection lost...", RED_BLACK);
 				sleep(3);
 				gui_exit();
@@ -151,14 +150,11 @@ int main(int argc, char** argv){
 
 		if(fpga_connected()){
 			if ((c = fpga_getchar_nb()) != -1) {
-				//printf("%c", c);
 				if(c == 'M'){ //New incoming message
-					//printf("Processing incoming message...\n\r");
 					m = receive_message();
 					if(m == NULL)
-						printf("Invalid message, discarded.\n\r");
+						print_scroll("Invalid message, discarded.", YELLOW_BLACK);
 					else{
-						//printf("Valid message passed to message handler.\n\r");
 						handle_message(m);
 						m = NULL;
 					}
@@ -168,7 +164,7 @@ int main(int argc, char** argv){
 		}
 
 		if(kbhit())
-			switch(getch()){
+			switch(ch = getch()){
 			case -1:
 				break;
 
@@ -279,7 +275,8 @@ int main(int argc, char** argv){
 
 					//OTHER BUTTONS
 				default:
-					mvprintw(10,1,"Invalid key: %d", ch);
+					sprintf(&buf, "Invalid key: %d", ch);
+					print_scroll(&buf, YELLOW_BLACK);
 					break;
 
 			}
@@ -301,11 +298,6 @@ int main(int argc, char** argv){
 			//print_ack_queue();
 			gettimeofday(&ack_period_start, NULL);
 		}
-		//printf("%.04f \n\r", command_period_time);
-
-		//j = command_period_time / 1000;
-		//printf("%d\r\n", j);
-
 
 		//Joystick
 		if(command_period_time > COMMAND_PERIOD){
@@ -313,9 +305,7 @@ int main(int argc, char** argv){
 			if(joystick_connected){
 				while (read(fd_joy, &js, sizeof(struct js_event)) == sizeof(struct js_event))  {
 
-					/* register data
-					 */
-					// fprintf(stderr,".");
+					// register data
 					switch(js.type & ~JS_EVENT_INIT) {
 					case JS_EVENT_BUTTON:
 						button[js.number] = js.value;
@@ -326,7 +316,7 @@ int main(int argc, char** argv){
 					}
 				}
 				if (errno != EAGAIN) {
-					perror("\n\rjs: error reading (EAGAIN)");
+					print_scroll("joystick: error reading (EAGAIN)", YELLOW_BLACK);
 					exit (1);
 				}
 
@@ -351,92 +341,3 @@ int main(int argc, char** argv){
 
 	}
 }
-
-
-/*------------------------------------------------------------
- * Alternative keyboard handling
- *------------------------------------------------------------
- */
-//http://stackoverflow.com/questions/20943322/accessing-keys-from-linux-input-device
-/*
-
-#include <linux/input.h>
-
-#define RELEASED 0
-#define PRESSED 1
-#define REPEATED 2
-
-
-static const char *const evval[3] = {
-"RELEASED",
-"PRESSED ",
-"REPEATED"
-};
-
-int main(int argc, char** argv){
-
-term_initio();
-open_fpga();
-char c;
-const char *dev = "/dev/input/by-path/platform-i8042-serio-0-event-kbd";
-struct input_event ev;
-ssize_t n;
-
-int fd_key;
-fd_key = open(dev, O_RDONLY);
-
-if (fd_key == -1) {
-fprintf(stderr, "Cannot open %s: %s.\n\r", dev, strerror(errno));
-return EXIT_FAILURE;
-}
-
-while (1) {
-n = read(fd_key, &ev, sizeof ev);
-if (n == (ssize_t)-1) {
-if (errno == EINTR)
-continue;
-else
-break;
-} else
-if (n != sizeof ev) {
-errno = EIO;
-break;
-}
-if (ev.type == EV_KEY && ev.value >= 0 && ev.value <= 2){
-//printf("%s 0x%04x (%d)\n\r", evval[ev.value], (int)ev.code, (int)ev.code);
-//ev.code: KEY_*, key identifier; see complete list in /usr/include/linux/input.h
-
-if(ev.value == PRESSED){
-
-if(ev.code == KEY_ESC)
-break;
-
-if(ev.code == KEY_M){
-PayloadControl *p = new_payload_control(100,200,255,256);
-Message *m = new_message(MESSAGE_CONTROL, p);
-dump_msg(m);
-send_message(m);
-}
-}
-
-}
-
-//FPGA BYTES RECEIVAL
-if ((c = fpga_getchar_nb()) != -1) {
-printf("%c", c);
-if(c == 'M')
-printf("Message BEGIN received!");
-//Write function to process incoming message
-}
-
-}
-
-fflush(stdout);
-fprintf(stderr, "%s.\n\r", strerror(errno));
-
-close_fpga();
-gui_exit();
-
-return EXIT_FAILURE;
-}
- */

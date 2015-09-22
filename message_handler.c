@@ -6,28 +6,31 @@
 
 //Telemetry params tel1 resp_time....
 int n_tel = 0;
+char buf[SCROLL_WIDTH];
 
 void set_telemetry_params(Message *m){
 	n_tel++;
 }
 
 void print_telemetry(){
-	printf("TELEMETRY MESSAGES RECEIVED: %d\n\r", n_tel);
+	/*
+	sprintf(&buf, "TELEMETRY MESSAGES RECEIVED: %d", n_tel);
+	print_scroll(&buf, GREEN_BLACK);
+	*/
 }
 
 void handle_ack(Message *m){
 	Message *acked = acknowledge(((PayloadAck *) m->payload)->ack_type);
 	if(acked != NULL){
-		printf("Ack received for msg type %d \n\r", acked->type);
+		sprintf(&buf, "Ack received for msg type %d.", acked->type);
+		print_scroll(&buf, GREEN_BLACK);
 		//dump_msg(acked);
 	}else{
-		printf("Unexpected ack, ignored\n\r");
+		print_scroll("Unexpected ack, ignored.", YELLOW_BLACK);
 	}
 }
 
 void handle_message(Message *m){
-	//printf("RECEIVED MESSAGE:\n\r");
-  //dump_msg(m);
 
 	switch (m->type) {
 
@@ -44,7 +47,6 @@ void handle_message(Message *m){
 			break;
 
 		case MESSAGE_DEBUG:
-			//printf("%s", (char *) m->payload);
-			print_scroll((char *) m->payload, YELLOW_BLACK);
+			print_scroll((char *) m->payload, CYAN_BLACK);
 	}
 }

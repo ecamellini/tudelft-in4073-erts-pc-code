@@ -14,7 +14,9 @@ void print_scroll(char *str, int color_pair_id);
 #define SCROLL_X 1
 #define SCROLL_Y 1
 #define SCROLL_WIDTH 50
-#define SCROLL_HEIGHT 100
+#define SCROLL_HEIGHT 20
 
 #define RED_BLACK 1
 #define YELLOW_BLACK 2
+#define GREEN_BLACK 3
+#define CYAN_BLACK 4

@@ -1,14 +1,14 @@
 #include <stdio.h>
 #include "protocol.h"
-
+#include "gui.h"
 FILE *sensors_log;
 
 void log_sensors_line(PayloadLogSensors *p){
   sensors_log = fopen("logs/sensors_log.csv","a+");
   if(sensors_log == NULL){
-    printf("Error opening sensors log file\n\r");
+    print_scroll("Error opening sensors log file.", YELLOW_BLACK);
   } else {
-    printf("Printing sensors log line.\n\r");
+    print_scroll("Printing sensors log line.", GREEN_BLACK);
     fprintf(sensors_log, "%d,", p->timestamp);
     fprintf(sensors_log, "%d,", p->s1);
     fprintf(sensors_log, "%d,", p->s2);

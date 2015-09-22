@@ -33,8 +33,6 @@ PayloadControl *new_payload_control(uint16_t lift, uint16_t roll, uint16_t pitch
 	m->roll = roll;
 	m->pitch = pitch;
 	m->yaw = yaw;
-	//printf("Created payload control\n\r");
-	//printf("Expected size: %d, size of the struct: %d\n\r", payload_size[MESSAGE_CONTROL], (int) sizeof(m));
 	return m;
 }
 
@@ -44,8 +42,6 @@ Creates a new PayloadMode structure and returns a pointer to it.*/
 PayloadMode *new_payload_mode(uint8_t mode){
   PayloadMode *p = (PayloadMode *) malloc(sizeof(PayloadMode));
 	p->mode = mode;
-	//printf("Created payload mode\n\r");
-	//printf("Expected size: %d, size of the struct: %d\n\r", payload_size[MESSAGE_MODE], (int) sizeof(p));
 	return p;
 }
 
@@ -57,8 +53,6 @@ PayloadParam *new_payload_param(uint16_t p, uint16_t p1, uint16_t p2){
 	m->p = p;
 	m->p1 = p1;
 	m->p2 = p2;
-	//printf("Created payload control\n\r");
-	//printf("Expected size: %d, size of the struct: %d\n\r", payload_size[MESSAGE_CONTROL], (int) sizeof(m));
 	return m;
 }
 
