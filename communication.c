@@ -196,6 +196,10 @@ void send_message(Message *m, int ack_enqueue){
 	}
 }
 
+send_start_byte(){
+	write(fd_fpga, 's', 1);
+}
+
 Message *receive_message(){
 	Message *m = malloc(sizeof(Message));
 	m->type = fpga_getchar();

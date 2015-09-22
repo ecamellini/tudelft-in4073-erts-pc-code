@@ -129,6 +129,7 @@ int main(int argc, char** argv){
 
 	if(fpga_connected()){
 		//mvprintw(0,1,"Fpga connected.");
+		send_start_byte();
 	}else{
 		//print_scroll("Fpga not connected.", RED_BLACK);
 	}

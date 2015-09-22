@@ -7,6 +7,8 @@ n_scroll = 0;
 WINDOW *scroll_win;
 WINDOW *commands;
 
+FILE *out_log;
+
 void gui_init(){
   initscr();
   cbreak(); //raw() to disable CTRL-c or CTRL-z
@@ -21,10 +23,12 @@ void gui_init(){
   init_pair(CYAN_BLACK, COLOR_CYAN/*fg*/, COLOR_BLACK/*bg*/);
   scroll_win = newwin(SCROLL_HEIGHT, SCROLL_WIDTH, SCROLL_Y, SCROLL_X);
   commands = newwin(COMMANDS_HEIGHT, COMMANDS_WIDTH, COMMANDS_Y, COMMANDS_X);
+  out_log = fopen("logs/console_log.txt","w+");
 }
 
 void gui_exit(){
   endwin();
+  close(out_log);
 }
 
 //http://stackoverflow.com/questions/4025891/create-a-function-to-check-for-key-press-in-unix-using-ncurses
@@ -53,6 +57,7 @@ void print_scroll(char *str, int color_pair_id){
   mvwprintw(scroll_win, n_scroll, 0, str);
   wattroff(scroll_win, COLOR_PAIR(color_pair_id));
   update_scroll();
+  fprintf(out_log, "%s\n\r", str);
 }
 
 WINDOW *get_status_window(){
