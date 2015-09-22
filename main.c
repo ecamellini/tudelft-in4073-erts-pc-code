@@ -94,6 +94,15 @@ void print_status(){
 	//print_telemetry();
 }
 
+void end(){
+	print_scroll("Prigram terminated, press a key to exit.", RED_BLACK);
+	nodelay(stdscr, false);
+	getch();
+	gui_exit();
+	close_fpga();
+	exit(0);
+}
+
 int main(int argc, char** argv){
 
 	//JOYSTICK INIT
@@ -141,10 +150,7 @@ int main(int argc, char** argv){
 		if(CONNECTION_TIMEOUT != 0) { //SET TO 0 TO DISABLE
 			if((no_connection_time > CONNECTION_TIMEOUT) && fpga_connected()){
 				print_scroll("Connection lost...", RED_BLACK);
-				sleep(3);
-				gui_exit();
-				close_fpga();
-				exit(0);
+				end();
 			}
 		}
 
@@ -171,9 +177,7 @@ int main(int argc, char** argv){
 				//ESC OR ARROWS
 			case 27:
 				if(getch() != '['){
-					gui_exit();
-					close_fpga();
-					exit(0);
+					end();
 				} else switch(getch()){
 
 				//ARROWS
@@ -327,9 +331,7 @@ int main(int argc, char** argv){
 				j_yaw = axis[2];
 
 				if(button[0]){
-					gui_exit();
-					close_fpga();
-					exit(0);
+					end();
 				}
 			}
 			move(20,20);
