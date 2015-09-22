@@ -1,5 +1,25 @@
-all:
-	gcc -o pc protocol.c communication.c message_handler.c ack_queue.c logger.c main.c
+#http://stackoverflow.com/questions/1484817/how-do-i-make-a-simple-makefile-gcc-unix
+TARGET = pc
+LIBS = -lncurses
+CC = gcc
+CFLAGS = -g -Wall
+
+.PHONY: default all clean
+
+default: $(TARGET)
+all: default
+
+OBJECTS = $(patsubst %.c, %.o, $(wildcard *.c))
+HEADERS = $(wildcard *.h)
+
+%.o: %.c $(HEADERS)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+.PRECIOUS: $(TARGET) $(OBJECTS)
+
+$(TARGET): $(OBJECTS)
+	$(CC) $(OBJECTS) -Wall $(LIBS) -o $@
 
 clean:
-	rm pc
+	-rm -f *.o
+	-rm -f $(TARGET)

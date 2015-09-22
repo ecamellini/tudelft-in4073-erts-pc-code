@@ -2,6 +2,7 @@
 #include "stdio.h"
 #include "ack_queue.h"
 #include "logger.h"
+#include "gui.h"
 
 //Telemetry params tel1 resp_time....
 int n_tel = 0;
@@ -43,6 +44,7 @@ void handle_message(Message *m){
 			break;
 
 		case MESSAGE_DEBUG:
-			printf("%s", (char *) m->payload);
+			//printf("%s", (char *) m->payload);
+			print_scroll((char *) m->payload, YELLOW_BLACK);
 	}
 }

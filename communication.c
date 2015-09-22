@@ -56,7 +56,7 @@ void	term_exitio()
 
 /*__Author: Eric Camellini__
 checks if a key was pressed by the user.
-Source: //http://stackoverflow.com/questions/448944/c-non-blocking-keyboard-input*/
+Source: //http://stackoverflow.com/questions/448944/c-non-blocking-keyboard-input
 int kbhit()
 {
 	struct timeval tv = { 0L, 0L };
@@ -65,11 +65,11 @@ int kbhit()
 	FD_SET(0, &fds);
 	return select(1, &fds, NULL, NULL, &tv);
 }
-
+*/
 
 /*__Author: Eric Camellini__
 Gets the char corresponding to the key that the user pressed.
-Source: //http://stackoverflow.com/questions/448944/c-non-blocking-keyboard-input*/
+Source: //http://stackoverflow.com/questions/448944/c-non-blocking-keyboard-input
 int getch()
 {
 	int r;
@@ -80,7 +80,7 @@ int getch()
 		return c;
 	}
 }
-
+*/
 
 /*__Author: Eric Camellini__
 Opens RS232 channel to communicate with the fpga, and sets its parameters*/
@@ -90,11 +90,8 @@ void open_fpga(){
 	fd_fpga = open(USB, O_RDWR | O_NOCTTY);
 
 	if(fd_fpga < 0){
-		printf("Fpga communication error.\n\r");
 		fd_fpga = 2;
-		printf("Using stderr instead.\n\r");
 	}else{
-		printf("Fpga communication successfully opened.\n\r");
 		conn = 1;
 
 
@@ -174,25 +171,28 @@ int fpga_connected(){
  *------------------------------------------------------------
  */
 void send_message(Message *m, int ack_enqueue){
-	write(fd_fpga, SEPARATOR, 1);
-	write(fd_fpga, &m->type, 1);
-	//write(fd_fpga, m->payload, get_payload_size(m->type));
-	int i;
-	if(get_payload_size(m->type) != 0){
-		if(get_payload_size(m->type) == 1){
-			write(fd_fpga, m->payload, 1);
-		}else{
-			unsigned char *p = (unsigned char *) m->payload;
-			for(i=0; i < get_payload_size(m->type); i = i+2) { //WRITE IN BIG ENDIAN
-				write(fd_fpga, &p[i+1], 1);
-				write(fd_fpga, &p[i], 1);
+	if(fpga_connected()){
+		write(fd_fpga, SEPARATOR, 1);
+		write(fd_fpga, &m->type, 1);
+		//write(fd_fpga, m->payload, get_payload_size(m->type));
+		int i;
+		if(get_payload_size(m->type) != 0){
+			if(get_payload_size(m->type) == 1){
+				write(fd_fpga, m->payload, 1);
+			}else{
+				unsigned char *p = (unsigned char *) m->payload;
+				for(i=0; i < get_payload_size(m->type); i = i+2) { //WRITE IN BIG ENDIAN
+					write(fd_fpga, &p[i+1], 1);
+					write(fd_fpga, &p[i], 1);
+				}
 			}
 		}
+		write(fd_fpga, &m->check, 1);
+		//if(m->type == MESSAGE_MODE || m->type == MESSAGE_PARAM)
+		if(ack_enqueue){
+			insert_into_ack_queue(m);
+		}
 	}
-	write(fd_fpga, &m->check, 1);
-	//if(m->type == MESSAGE_MODE || m->type == MESSAGE_PARAM)
-	if(ack_enqueue)
-		insert_into_ack_queue(m);
 }
 
 Message *receive_message(){

@@ -9,6 +9,6 @@ int	fpga_getchar_nb();
 int fpga_getchar();
 void send_message(Message *m, int ack_enqueue);
 Message *receive_message();
-int kbhit();
-int getch();
+//int kbhit();
+//int getch();
 int fpga_connected();

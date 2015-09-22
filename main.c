@@ -9,6 +9,7 @@
 #include "message_handler.h"
 #include "joystick.h"
 #include "ack_queue.h"
+#include "gui.h"
 
 #define JOYSTICK "/dev/input/js0"
 #define COMMAND_PERIOD 50 //milliseconds
@@ -86,11 +87,12 @@ void print_joystick_readings(){
 }
 
 void print_status(){
-	printf("Lift: %d, Roll: %d, Pitch: %d, Yaw: %d\n\r",(int16_t)j_lift,(int16_t)j_roll,(int16_t)j_pitch,(int16_t)j_yaw);
-	printf("Lift trim: %d, Roll trim: %d, Pitch trim: %d, Yaw trim: %d\n\r",(int16_t)k_lift,(int16_t)k_roll,(int16_t)k_pitch,(int16_t)k_yaw);
-	printf("p: %d, p1: %d, p1: %d\n\r",p,p1,p2);
-	printf("Mode: %d\n\r", mode);
-	print_telemetry();
+	mvwprintw(get_status_window(),0,0,"Lift: %d, Roll: %d, Pitch: %d, Yaw: %d\n\r",(int16_t)j_lift,(int16_t)j_roll,(int16_t)j_pitch,(int16_t)j_yaw);
+	mvwprintw(get_status_window(),1,0,"Lift trim: %d, Roll trim: %d, Pitch trim: %d, Yaw trim: %d\n\r",(int16_t)k_lift,(int16_t)k_roll,(int16_t)k_pitch,(int16_t)k_yaw);
+	mvwprintw(get_status_window(),2,0,"p: %d, p1: %d, p1: %d\n\r",p,p1,p2);
+	mvwprintw(get_status_window(),3,0,"Mode: %d\n\r", mode);
+	wrefresh(get_status_window());
+	//print_telemetry();
 }
 
 int main(int argc, char** argv){
@@ -99,15 +101,6 @@ int main(int argc, char** argv){
 	bool joystick_connected = true;
 	struct js_event js;
 	int fd_joy;
-
-	if ((fd_joy = open(JOYSTICK, O_RDONLY)) < 0) {
-		perror("Joystick not connected or not functioning:\n\r");
-		joystick_connected = false;
-	} else {
-		printf("Joystick connected successfully\n\r");
-	}
-
-	fcntl(fd_joy, F_SETFL, O_NONBLOCK);
 	//--------------
 
 	int i, j;
@@ -116,8 +109,24 @@ int main(int argc, char** argv){
 	char ch;
 	Message *m;
 
-	term_initio();
+	//term_initio();
+	gui_init();
 	open_fpga();
+
+	if(fpga_connected()){
+		//mvprintw(0,1,"Fpga connected.");
+	}else{
+		print_scroll("Fpga not connected.", RED_BLACK);
+	}
+
+	if ((fd_joy = open(JOYSTICK, O_RDONLY)) < 0) {
+		print_scroll("Joystick not connected.", RED_BLACK);
+		joystick_connected = false;
+	} else {
+		//mvprintw(1,1,"Joystick connected.");
+	}
+
+	fcntl(fd_joy, F_SETFL, O_NONBLOCK);
 	//printf("Fpga_connected: %d", fpga_connected());
 	struct timeval command_period_start, ack_period_start, no_connection_start, current;
 	double command_period_time;
@@ -132,8 +141,9 @@ int main(int argc, char** argv){
 
 		if(CONNECTION_TIMEOUT != 0) { //SET TO 0 TO DISABLE
 			if(no_connection_time > CONNECTION_TIMEOUT){
-				printf("Connection lost...\n\r");
-				term_exitio();
+				print_scroll("Connection lost...", RED_BLACK);
+				sleep(3);
+				gui_exit();
 				close_fpga();
 				exit(0);
 			}
@@ -165,7 +175,7 @@ int main(int argc, char** argv){
 				//ESC OR ARROWS
 			case 27:
 				if(getch() != '['){
-					term_exitio();
+					gui_exit();
 					close_fpga();
 					exit(0);
 				} else switch(getch()){
@@ -222,7 +232,7 @@ int main(int argc, char** argv){
 				case  '9':
 					log_request();
 					break;
-					
+
 				//LIFT, YAW
 				case 'a':
 					k_lift += KB_CHANGE_COMMAND;
@@ -269,7 +279,7 @@ int main(int argc, char** argv){
 
 					//OTHER BUTTONS
 				default:
-					printf("Invalid key: %d\n\r", ch);
+					mvprintw(10,1,"Invalid key: %d", ch);
 					break;
 
 			}
@@ -327,17 +337,18 @@ int main(int argc, char** argv){
 				j_yaw = axis[2];
 
 				if(button[0]){
-					term_exitio();
+					gui_exit();
 					close_fpga();
 					exit(0);
 				}
 			}
+			move(20,20);
 			send_commands();
 		}
-/*
+
     print_status();
-    system("clear");
-*/
+    //system("clear");
+
 	}
 }
 
@@ -424,7 +435,7 @@ fflush(stdout);
 fprintf(stderr, "%s.\n\r", strerror(errno));
 
 close_fpga();
-term_exitio();
+gui_exit();
 
 return EXIT_FAILURE;
 }
