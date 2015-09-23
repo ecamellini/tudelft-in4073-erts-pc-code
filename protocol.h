@@ -17,6 +17,9 @@
 //define message types...
 
 #define ACK_TIMEOUT 100 //milliseconds
+
+extern int payload_size[MESSAGE_TYPES + 1];
+
 //Messages to send
 typedef struct {
   //int8_t separator;
@@ -68,7 +71,6 @@ typedef struct {
 } PayloadTelemetry;
 */
 
-int get_payload_size(uint8_t msg_type);
 void dump_msg(Message *m);
 Message *new_message(uint8_t type, void *payload);
 unsigned char calculate_checksum(Message *m);

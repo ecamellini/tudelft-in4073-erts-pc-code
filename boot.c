@@ -3,6 +3,7 @@
 #include "protocol.h"
 #include "communication.h"
 #include "gui.h"
+#include "logger.h"
 
 
 void init_program(){

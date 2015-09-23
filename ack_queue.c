@@ -3,12 +3,10 @@
 *------------------------------------------------------------
 */
 
-#include <stdio.h>
 #include <stdlib.h>
 #include "protocol.h"
 #include "communication.h"
-
-//#define QUEUE_SIZE 4
+#include "gui.h"
 
 /*------------------------------------------------------------
 * The queue can contain only one message for every type, because only the most
@@ -19,6 +17,8 @@
 */
 Message* queue[MESSAGE_TYPES + 1] = { NULL };
 
+/*This array contains the slot assigned to each message type, it must be
+addressed using queue_slot[m-type] */
 int queue_slot[MESSAGE_TYPES + 1] =  {-1 /*nothing*/,
 																		  -1 /*control*/,
 																			 0 /*mode*/,
@@ -42,9 +42,9 @@ void insert_into_ack_queue(Message *m){
 Removes a message of a specific type from the queue, because the related
 acknowledgement arrived.*/
 Message *acknowledge(uint8_t type){
-  Message *t = queue[type];
+  Message *m = queue[type];
   queue[type] = NULL;
-  return t;
+  return m;
 }
 
 
@@ -52,10 +52,11 @@ Message *acknowledge(uint8_t type){
 Returns 1 if there are no messages that must be acknowledged.*/
 int is_ack_queue_empty(){
   int i;
-  for(i = 1; i < MESSAGE_TYPES; i++)
-    if(queue[i] != NULL)
+  for(i = 1; i < MESSAGE_TYPES; i++){
+    if(queue[i] != NULL){
       return 0;
-
+		}
+	}
   return 1;
 }
 
@@ -64,11 +65,13 @@ int is_ack_queue_empty(){
 Resends all the unacknowledged messages.*/
 void resend_ack_queue(){
   if(!is_ack_queue_empty()){
-    printf("Resending ack queue.\n\r");
+    print_scroll("Resending ack queue.", GREEN_BLACK);
     int i;
-    for(i = 1; i < MESSAGE_TYPES; i++)
-      if(queue[i] != NULL)
+    for(i = 1; i < MESSAGE_TYPES; i++){
+      if(queue[i] != NULL){
         send_message(queue[i], 0);
+			}
+		}
   }
 }
 

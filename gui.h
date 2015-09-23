@@ -1,9 +1,3 @@
-void gui_init();
-void gui_exit();
-int kbhit();
-void print_status();
-void print_scroll(char *str, int color_pair_id);
-
 #define STATUS_X 60
 #define STATUS_Y 1
 #define STATUS_WIDTH 80
@@ -18,3 +12,10 @@ void print_scroll(char *str, int color_pair_id);
 #define YELLOW_BLACK 2
 #define GREEN_BLACK 3
 #define CYAN_BLACK 4
+
+
+void gui_init();
+void gui_exit();
+int kbhit();
+void print_status();
+void print_scroll(char *str, int color_pair_id);

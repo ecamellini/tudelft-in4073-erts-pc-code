@@ -4,14 +4,16 @@
 #include <unistd.h>
 #include "gui.h"
 #include "status.h"
+#include "protocol.h"
+#include "logger.h"
 
 int n_scroll = 0;
 
 WINDOW *scroll_win;
 WINDOW *win_status;
 
-FILE *out_log;
-
+/*__Author: Eric Camellini__
+Initializes the GUI. */
 void gui_init(){
   initscr();
   cbreak(); //raw() to disable CTRL-c or CTRL-z
@@ -26,17 +28,20 @@ void gui_init(){
   init_pair(CYAN_BLACK, COLOR_CYAN/*fg*/, COLOR_BLACK/*bg*/);
   scroll_win = newwin(SCROLL_HEIGHT, SCROLL_WIDTH, SCROLL_Y, SCROLL_X);
   win_status = newwin(STATUS_HEIGHT, STATUS_WIDTH, STATUS_Y, STATUS_X);
-  out_log = fopen("logs/console_log.txt","w+");
 }
 
+
+/*__Author: Eric Camellini__
+Restores the terminal default status and closes the GUI. */
 void gui_exit(){
   nodelay(stdscr, false);
 	getch();
   endwin();
-  fclose(out_log);
 }
 
+
 //http://stackoverflow.com/questions/4025891/create-a-function-to-check-for-key-press-in-unix-using-ncurses
+/*Checks if a key was pressed. */
 int kbhit(){
     int ch = getch();
 
@@ -48,6 +53,9 @@ int kbhit(){
     }
 }
 
+
+/*__Author: Eric Camellini__
+Refreshes the scroll window, clears it if it is full. */
 void update_scroll(){
   wrefresh(scroll_win);
   n_scroll++;
@@ -57,14 +65,21 @@ void update_scroll(){
   }
 }
 
+
+/*__Author: Eric Camellini__
+Prints the string pointed by *str to the scroll window, with the colors
+indicated by the color_pair_id (ids are defined in gui.h) */
 void print_scroll(char *str, int color_pair_id){
   wattron(scroll_win, COLOR_PAIR(color_pair_id));
   mvwprintw(scroll_win, n_scroll, 0, str);
   wattroff(scroll_win, COLOR_PAIR(color_pair_id));
   update_scroll();
-  fprintf(out_log, "%s\n\r", str);
+  log_console_line(str);
 }
 
+
+/*__Author: Eric Camellini__
+Prints the status of the system in the status window. */
 void print_status(){
 	mvwprintw(win_status,0,0,"Lift: %d, Roll: %d, Pitch: %d, Yaw: %d\n\r",(int16_t)lift,(int16_t)roll,(int16_t)pitch,(int16_t)yaw);
 	mvwprintw(win_status,1,0,"Lift trim: %d, Roll trim: %d, Pitch trim: %d, Yaw trim: %d\n\r",(int16_t)lift_trim,(int16_t)roll_trim,(int16_t)pitch_trim,(int16_t)yaw_trim);

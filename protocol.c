@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include "protocol.h"
 
+/*
+Size of the payloads, must be addressed using payload_size[msg-type] */
 int payload_size[MESSAGE_TYPES + 1] = {0 /*nothing*/,
 																			 8 /*control*/,
 																			 1 /*mode*/,
@@ -16,13 +18,6 @@ int payload_size[MESSAGE_TYPES + 1] = {0 /*nothing*/,
 																			 0 /*start log*/,
 																		   0 /*request log*/,
 																		 	 16 /*log sensors*/};
-
-
-/*__Author: Eric Camellini__
-Returns the size of the payload for a message with type msg_type*/
-int get_payload_size(uint8_t msg_type){
-	return payload_size[msg_type];
-}
 
 
 /*__Author: Eric Camellini__

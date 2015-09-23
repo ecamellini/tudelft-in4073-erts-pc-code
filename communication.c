@@ -2,14 +2,10 @@
  * AUTHOR: Eric Camellini
  *------------------------------------------------------------
  */
-
 #include <termios.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <fcntl.h>
 #include <unistd.h>
-#include <sys/select.h>
-#include <string.h>
 #include <stdbool.h>
 #include "protocol.h"
 #include "communication.h"
@@ -20,89 +16,26 @@
  *------------------------------------------------------------
  */
 int fd_fpga;
-
-struct termios 	savetty;
-
 bool fpga_connected = false;
-
-/*__Author: Eric Camellini__
-Initializes the terminal to receive user direct input (without the need
-to press enter).*/
-void	term_initio()
-{
-	struct termios tty;
-
-	tcgetattr(0, &savetty);
-	memcpy(&tty, &savetty, sizeof(tty));
-
-	//tty.c_lflag &= ~ECHO;
-	atexit(term_exitio);
-	cfmakeraw(&tty);
-	tcsetattr(0, TCSANOW, &tty);
-	/*
-	tty.c_lflag &= ~ICANON;
-	tty.c_cc[VTIME] = 0; //Enable polling read
-	tty.c_cc[VMIN] = 0;
-
-	tcsetattr(0, TCSANOW, &tty);
-	 */
-}
-
-
-/*__Author: Eric Camellini__
-Goes back to the default terminal settings.*/
-void	term_exitio()
-{
-	tcsetattr(0, TCSANOW, &savetty);
-}
-
-
-/*__Author: Eric Camellini__
-checks if a key was pressed by the user.
-Source: //http://stackoverflow.com/questions/448944/c-non-blocking-keyboard-input
-int kbhit()
-{
-	struct timeval tv = { 0L, 0L };
-	fd_set fds;
-	FD_ZERO(&fds);
-	FD_SET(0, &fds);
-	return select(1, &fds, NULL, NULL, &tv);
-}
-*/
-
-/*__Author: Eric Camellini__
-Gets the char corresponding to the key that the user pressed.
-Source: //http://stackoverflow.com/questions/448944/c-non-blocking-keyboard-input
-int getch()
-{
-	int r;
-	unsigned char c;
-	if ((r = read(0, &c, sizeof(c))) < 0) {
-		return r;
-	} else {
-		return c;
-	}
-}
-*/
 
 /*__Author: Eric Camellini__
 Opens RS232 channel to communicate with the fpga, and sets its parameters*/
 void open_fpga(){
 	struct termios	tty;
+
 	//Fpga serial communication
 	fd_fpga = open(USB, O_RDWR | O_NOCTTY);
 
 	if(fd_fpga >=0){
 		fpga_connected = true;
 
-
 		tcgetattr(fd_fpga, &tty);
 
-		tty.c_iflag = IGNBRK; // ignore break condition
+		tty.c_iflag = IGNBRK;
 		tty.c_oflag = 0;
 		tty.c_lflag = 0;
 
-		tty.c_cflag = (tty.c_cflag & ~CSIZE) | CS8; // 8 bits-per-character
+		tty.c_cflag = (tty.c_cflag & ~CSIZE) | CS8;
 		tty.c_cflag |= CLOCAL | CREAD;
 		cfsetospeed(&tty, B115200);
 		cfsetispeed(&tty, B115200);
@@ -164,41 +97,43 @@ int 	fpga_getchar()
  * Message sending and receiving
  *------------------------------------------------------------
  */
+
+/*__Author: Eric Camellini__
+ Sends the message struct pointed by *m */
 void send_message(Message *m, int ack_enqueue){
 	if(fpga_connected){
 		write(fd_fpga, SEPARATOR, 1);
 		write(fd_fpga, &m->type, 1);
-		//write(fd_fpga, m->payload, get_payload_size(m->type));
+		//write(fd_fpga, m->payload, payload_size[m->type]);
 		int i;
-		if(get_payload_size(m->type) != 0){
-			if(get_payload_size(m->type) == 1){
+		if(payload_size[m->type] != 0){
+			if(payload_size[m->type] == 1){
 				write(fd_fpga, m->payload, 1);
 			}else{
+				/*Every message with payload_size != 1 contains 16-bits integers
+					that must be written with the correct endiannes*/
 				unsigned char *p = (unsigned char *) m->payload;
-				for(i=0; i < get_payload_size(m->type); i = i+2) { //WRITE IN BIG ENDIAN
+				for(i=0; i < payload_size[m->type]; i = i+2) { //WRITE IN BIG ENDIAN
 					write(fd_fpga, &p[i+1], 1);
 					write(fd_fpga, &p[i], 1);
 				}
 			}
 		}
 		write(fd_fpga, &m->check, 1);
-		//if(m->type == MESSAGE_MODE || m->type == MESSAGE_PARAM)
+
 		if(ack_enqueue){
 			insert_into_ack_queue(m);
 		}
 	}
 }
 
-/*
-send_start_byte(){
-	write(fd_fpga, 's', 1);
-}
-*/
-
+/*__Author: Eric Camellini__
+ Reads the bytes of an incoming message, puts it in a Message struct and
+  returns a pointer to it */
 Message *receive_message(){
 	Message *m = malloc(sizeof(Message));
 	m->type = fpga_getchar();
-	int size = get_payload_size(m->type);
+	int size = payload_size[m->type];
 	unsigned char *payload = malloc(size);
 	int i;
 
@@ -213,12 +148,3 @@ Message *receive_message(){
 	else
 		return m;
 }
-/*------------------------------------------------------------
- * Test main
- *------------------------------------------------------------
- */
-/*
-int main(int argc, char** argv){
-
-}
- */

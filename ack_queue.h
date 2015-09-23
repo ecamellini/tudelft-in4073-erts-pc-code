@@ -1,4 +1,3 @@
-
 void insert_into_ack_queue(Message *m);
 Message *acknowledge();
 void resend_ack_queue();
