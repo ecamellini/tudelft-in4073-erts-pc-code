@@ -10,6 +10,7 @@
 #include <unistd.h>
 #include <sys/select.h>
 #include <string.h>
+#include <stdbool.h>
 #include "protocol.h"
 #include "communication.h"
 #include "ack_queue.h"
@@ -19,9 +20,10 @@
  *------------------------------------------------------------
  */
 int fd_fpga;
-int conn = 0;
 
 struct termios 	savetty;
+
+bool fpga_connected = false;
 
 /*__Author: Eric Camellini__
 Initializes the terminal to receive user direct input (without the need
@@ -90,10 +92,8 @@ void open_fpga(){
 	//Fpga serial communication
 	fd_fpga = open(USB, O_RDWR | O_NOCTTY);
 
-	if(fd_fpga < 0){
-		fd_fpga = 2;
-	}else{
-		conn = 1;
+	if(fd_fpga >=0){
+		fpga_connected = true;
 
 
 		tcgetattr(fd_fpga, &tty);
@@ -160,19 +160,12 @@ int 	fpga_getchar()
 	return c;
 }
 
-
-/*__Author: Eric Camellini__
-Returns 1 if the connection with the fpga is established correctly.*/
-int fpga_connected(){
-	return conn;
-}
-
 /*------------------------------------------------------------
  * Message sending and receiving
  *------------------------------------------------------------
  */
 void send_message(Message *m, int ack_enqueue){
-	if(fpga_connected()){
+	if(fpga_connected){
 		write(fd_fpga, SEPARATOR, 1);
 		write(fd_fpga, &m->type, 1);
 		//write(fd_fpga, m->payload, get_payload_size(m->type));
@@ -196,9 +189,11 @@ void send_message(Message *m, int ack_enqueue){
 	}
 }
 
+/*
 send_start_byte(){
 	write(fd_fpga, 's', 1);
 }
+*/
 
 Message *receive_message(){
 	Message *m = malloc(sizeof(Message));
@@ -218,7 +213,6 @@ Message *receive_message(){
 	else
 		return m;
 }
-
 /*------------------------------------------------------------
  * Test main
  *------------------------------------------------------------

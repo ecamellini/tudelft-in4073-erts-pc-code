@@ -1,11 +1,14 @@
 #include <curses.h>
 #include <locale.h>
+#include <fcntl.h>
+#include <unistd.h>
 #include "gui.h"
+#include "status.h"
 
-n_scroll = 0;
+int n_scroll = 0;
 
 WINDOW *scroll_win;
-WINDOW *commands;
+WINDOW *win_status;
 
 FILE *out_log;
 
@@ -22,13 +25,15 @@ void gui_init(){
   init_pair(GREEN_BLACK, COLOR_GREEN/*fg*/, COLOR_BLACK/*bg*/);
   init_pair(CYAN_BLACK, COLOR_CYAN/*fg*/, COLOR_BLACK/*bg*/);
   scroll_win = newwin(SCROLL_HEIGHT, SCROLL_WIDTH, SCROLL_Y, SCROLL_X);
-  commands = newwin(COMMANDS_HEIGHT, COMMANDS_WIDTH, COMMANDS_Y, COMMANDS_X);
+  win_status = newwin(STATUS_HEIGHT, STATUS_WIDTH, STATUS_Y, STATUS_X);
   out_log = fopen("logs/console_log.txt","w+");
 }
 
 void gui_exit(){
+  nodelay(stdscr, false);
+	getch();
   endwin();
-  close(out_log);
+  fclose(out_log);
 }
 
 //http://stackoverflow.com/questions/4025891/create-a-function-to-check-for-key-press-in-unix-using-ncurses
@@ -60,6 +65,13 @@ void print_scroll(char *str, int color_pair_id){
   fprintf(out_log, "%s\n\r", str);
 }
 
-WINDOW *get_status_window(){
-  return commands;
+void print_status(){
+	mvwprintw(win_status,0,0,"Lift: %d, Roll: %d, Pitch: %d, Yaw: %d\n\r",(int16_t)lift,(int16_t)roll,(int16_t)pitch,(int16_t)yaw);
+	mvwprintw(win_status,1,0,"Lift trim: %d, Roll trim: %d, Pitch trim: %d, Yaw trim: %d\n\r",(int16_t)lift_trim,(int16_t)roll_trim,(int16_t)pitch_trim,(int16_t)yaw_trim);
+	mvwprintw(win_status,2,0,"p: %d, p1: %d, p1: %d\n\r",p,p1,p2);
+	mvwprintw(win_status,3,0,"Mode: %d\n\r", mode);
+ 	mvwprintw(win_status,5,0,"Fpga Connected: %s", fpga_connected == 1 ? "Yes" : "No");
+	mvwprintw(win_status,6,0,"Joystick Connected: %s", joystick_connected ? "Yes" : "No");
+	wrefresh(win_status);
+	//print_telemetry();
 }

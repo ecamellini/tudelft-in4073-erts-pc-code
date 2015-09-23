@@ -24,8 +24,8 @@ void print_telemetry(){
 void handle_ack(Message *m){
 	Message *acked = acknowledge(((PayloadAck *) m->payload)->ack_type);
 	if(acked != NULL){
-		sprintf(&buf, "Ack received for msg type %d.", acked->type);
-		print_scroll(&buf, GREEN_BLACK);
+		sprintf(((char *) &buf), "Ack received for msg type %d.", acked->type);
+		print_scroll(((char *) &buf), GREEN_BLACK);
 		//dump_msg(acked);
 	}else{
 		print_scroll("Unexpected ack, ignored.", YELLOW_BLACK);

@@ -11,4 +11,3 @@ void send_message(Message *m, int ack_enqueue);
 Message *receive_message();
 //int kbhit();
 //int getch();
-int fpga_connected();
