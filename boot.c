@@ -7,6 +7,7 @@
 
 void init_program(){
   gui_init();
+  init_logger();
 	open_fpga();
 	joystick_init();
 }
@@ -16,5 +17,6 @@ void end_program(){
 	gui_exit();
 	close_fpga();
   close_joystick();
+  exit_logger();
 	exit(0);
 }

@@ -1,24 +1,29 @@
 #include <stdio.h>
 #include "protocol.h"
 #include "gui.h"
+
 FILE *sensors_log;
 
-void log_sensors_line(PayloadLogSensors *p){
-  sensors_log = fopen("logs/sensors_log.csv","a+");
+void init_logger(){
+  sensors_log = fopen("logs/sensors_log.csv","w+");
   if(sensors_log == NULL){
     print_scroll("Error opening sensors log file.", YELLOW_BLACK);
-  } else {
-    print_scroll("Printing sensors log line.", GREEN_BLACK);
-    fprintf(sensors_log, "%d,", p->timestamp);
-    fprintf(sensors_log, "%d,", p->s1);
-    fprintf(sensors_log, "%d,", p->s2);
-    fprintf(sensors_log, "%d,", p->s3);
-    fprintf(sensors_log, "%d,", p->s4);
-    fprintf(sensors_log, "%d,", p->s5);
-    fprintf(sensors_log, "%d\n", p->s6);
   }
 }
+void log_sensors_line(PayloadLogSensors *p){
+  print_scroll("Printing sensors log line.", GREEN_BLACK);
+  fprintf(sensors_log, "%d,", p->timestamp);
+  fprintf(sensors_log, "%d,", p->s1);
+  fprintf(sensors_log, "%d,", p->s2);
+  fprintf(sensors_log, "%d,", p->s3);
+  fprintf(sensors_log, "%d,", p->s4);
+  fprintf(sensors_log, "%d,", p->s5);
+  fprintf(sensors_log, "%d\n", p->s6);
+}
 
+void exit_logger(){
+  fclose(sensors_log);
+}
 /*
 //TEST main
 #include <stdlib.h>
