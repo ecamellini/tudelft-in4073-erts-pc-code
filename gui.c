@@ -87,6 +87,12 @@ void print_status(){
 	mvwprintw(win_status,3,0,"Mode: %d\n\r", mode);
  	mvwprintw(win_status,5,0,"Fpga Connected: %s", fpga_connected == 1 ? "Yes" : "No");
 	mvwprintw(win_status,6,0,"Joystick Connected: %s", joystick_connected ? "Yes" : "No");
+  mvwprintw(win_status,8,0,"Avg loop time: %d, Max loop time: %d", avg_control_loop_time, max_control_loop_time);
+  mvwprintw(win_status,9,0,"System response: %d", system_response); //To Do
+  mvwprintw(win_status,10,0,"Roll response: %d", roll_response);
+  mvwprintw(win_status,11,0,"Pitch response: %d", pitch_response);
+  mvwprintw(win_status,12,0,"Yaw response: %d", yaw_response);
+  mvwprintw(win_status,13,0,"ae1: %d, ae2: %d, ae3: %d, ae4: %d", ae1, ae2, ae3, ae4);
 	wrefresh(win_status);
 	//print_telemetry();
 }

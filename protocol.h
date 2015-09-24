@@ -65,6 +65,19 @@ typedef struct {
   int16_t s6;
 } PayloadLogSensors;
 
+
+typedef struct {
+  unsigned int avg_loop_time;
+  unsigned int max_loop_time;
+  uint16_t roll_response;
+  uint16_t pitch_response;
+  uint16_t yaw_response;
+  uint16_t ae1;
+  uint16_t ae2;
+  uint16_t ae3;
+  uint16_t ae4;
+} PayloadTelemetry;
+
 /*
 typedef struct {
 

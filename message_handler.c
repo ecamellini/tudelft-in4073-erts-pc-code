@@ -6,19 +6,32 @@
 #include "gui.h"
 
 //Telemetry params tel1 resp_time....
-int n_tel = 0;
+
+int avg_control_loop_time = 0;
+int max_control_loop_time = 0;
+int system_response = 0;
+uint16_t roll_response = 0;
+uint16_t pitch_response = 0;
+uint16_t yaw_response = 0;
+uint16_t ae1 = 0;
+uint16_t ae2 = 0;
+uint16_t ae3 = 0;
+uint16_t ae4 = 0;
+
 char buf[SCROLL_WIDTH];
 char *str;
 
-void set_telemetry_params(Message *m){
-	n_tel++;
-}
-
-void print_telemetry(){
-	/*
-	sprintf(&buf, "TELEMETRY MESSAGES RECEIVED: %d", n_tel);
-	print_scroll(&buf, GREEN_BLACK);
-	*/
+void update_telemetry(PayloadTelemetry* payload){
+	avg_control_loop_time = payload->avg_loop_time;
+	max_control_loop_time =  payload->max_loop_time;
+	system_response = 0;
+	roll_response = payload->roll_response;
+	pitch_response = payload->pitch_response;
+	yaw_response = payload->yaw_response;
+	ae1 = payload->ae1;
+	ae2 = payload->ae2;
+	ae2 = payload->ae2;
+	ae3 = payload->ae3;
 }
 
 void handle_ack(Message *m){
@@ -37,7 +50,7 @@ void handle_message(Message *m){
 	switch (m->type) {
 
 		case MESSAGE_TELEMETRY:
-			set_telemetry_params(m);
+			update_telemetry((PayloadTelemetry *) m->payload);
 			break;
 
 		case MESSAGE_ACK:

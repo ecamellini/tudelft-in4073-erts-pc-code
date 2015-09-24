@@ -145,6 +145,21 @@ void *read_payload(int type){
 			}
 		break;
 
+		case MESSAGE_TELEMETRY:
+			payload[3] = fpga_getchar();
+			payload[2] = fpga_getchar();
+			payload[1] = fpga_getchar();
+			payload[0] = fpga_getchar();
+			payload[7] = fpga_getchar();
+			payload[6] = fpga_getchar();
+			payload[5] = fpga_getchar();
+			payload[4] = fpga_getchar();
+			for(i=8; i < size; i = i+2) { //WRITE IN BIG ENDIAN
+				payload[i+1] = fpga_getchar();
+				payload[i] = fpga_getchar();
+			}
+		break;
+
 		default:
 		  for(i=0; i < size; i++)
 			  payload[i] = fpga_getchar();

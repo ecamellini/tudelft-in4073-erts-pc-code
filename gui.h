@@ -1,7 +1,7 @@
 #define STATUS_X 60
 #define STATUS_Y 1
 #define STATUS_WIDTH 80
-#define STATUS_HEIGHT 7
+#define STATUS_HEIGHT 20
 
 #define SCROLL_X 1
 #define SCROLL_Y 1
