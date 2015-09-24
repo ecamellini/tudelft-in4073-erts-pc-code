@@ -20,7 +20,7 @@ void init_logger(){
 }
 
 void log_sensors_line(PayloadLogSensors *p){
-  print_scroll("Printing sensors log line.", GREEN_BLACK);
+  //print_scroll("Printing sensors log line.", GREEN_BLACK);
   fprintf(log_sensors, "%d,", p->timestamp);
   fprintf(log_sensors, "%d,", p->s1);
   fprintf(log_sensors, "%d,", p->s2);

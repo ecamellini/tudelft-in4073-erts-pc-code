@@ -127,20 +127,40 @@ void send_message(Message *m, int ack_enqueue){
 	}
 }
 
+void *read_payload(int type){
+	int size = payload_size[type];
+	unsigned char *payload = malloc(size);
+	int i;
+
+	switch (type) {
+
+		case MESSAGE_LOG_SENSORS:
+			payload[3] = fpga_getchar();
+			payload[2] = fpga_getchar();
+			payload[1] = fpga_getchar();
+			payload[0] = fpga_getchar();
+			for(i=4; i < size; i = i+2) { //WRITE IN BIG ENDIAN
+				payload[i+1] = fpga_getchar();
+				payload[i] = fpga_getchar();
+			}
+		break;
+
+		default:
+		  for(i=0; i < size; i++)
+			  payload[i] = fpga_getchar();
+		  break;
+	}
+
+	return payload;
+}
+
 /*__Author: Eric Camellini__
  Reads the bytes of an incoming message, puts it in a Message struct and
   returns a pointer to it */
 Message *receive_message(){
 	Message *m = malloc(sizeof(Message));
 	m->type = fpga_getchar();
-	int size = payload_size[m->type];
-	unsigned char *payload = malloc(size);
-	int i;
-
-	for(i=0; i < size; i++)
-		payload[i] = fpga_getchar();
-
-	m->payload = payload;
+	m->payload = read_payload(m->type);
 	unsigned char checksum = fpga_getchar();
 	m->check = calculate_checksum(m);
 	if(m->check != checksum)

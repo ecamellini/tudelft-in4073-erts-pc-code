@@ -90,3 +90,22 @@ void print_status(){
 	wrefresh(win_status);
 	//print_telemetry();
 }
+
+/*__Author: Eric Camellini__
+Prints the bytes of a the message pointed by *m using hexadecimal notation.
+http://www.linuxquestions.org/questions/programming-9/calculating-checksum-of-a-structure-275434/*/
+void dump_msg(Message *m){
+	unsigned char *p = (unsigned char *) m->payload;
+  int i;
+	char buf[SCROLL_WIDTH];
+	sprintf(((char *) &buf), "TYPE: %02X", m->type);
+	print_scroll(((char *) &buf), GREEN_BLACK);
+	print_scroll("PAYLOAD:", GREEN_BLACK);
+	for(i=0; i<payload_size[m->type]; i++){
+    //if((i&7)==0) printf("\n\r");
+		sprintf(((char *) &buf), "%02X", p[i]);
+    print_scroll(((char *) &buf), GREEN_BLACK);
+  }
+	sprintf(((char *) &buf), "CHECKSUM: %02X", m->check);
+	print_scroll(((char *) &buf), GREEN_BLACK);
+}

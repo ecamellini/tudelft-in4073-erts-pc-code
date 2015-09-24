@@ -75,24 +75,6 @@ Message *new_message(uint8_t type, void *payload){
 	return m;
 }
 
-
-/*__Author: Eric Camellini__
-Prints the bytes of a the message pointed by *m using hexadecimal notation.
-http://www.linuxquestions.org/questions/programming-9/calculating-checksum-of-a-structure-275434/*/
-void dump_msg(Message *m){
-	unsigned char *p = (unsigned char *) m->payload;
-  int i;
-	printf("TYPE: %02X \n\r", m->type);
-	printf("PAYLOAD:");
-	for(i=0; i<payload_size[m->type]; i++){
-    if((i&7)==0) printf("\n\r");
-    printf("%02X ", p[i]);
-  }
-	printf("\n\rCHECKSUM: %02X", m->check);
-  printf("\n\r");
-}
-
-
 /*------------------------------------------------------------
  * Test main
  *------------------------------------------------------------
