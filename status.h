@@ -25,7 +25,7 @@ extern bool joystick_neutral;
 
 //Fpga
 extern bool fpga_connected;
-
+extern int fpga_state;
 //QR status
 extern int avg_control_loop_time;
 extern int max_control_loop_time;

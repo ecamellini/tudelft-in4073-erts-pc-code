@@ -4,6 +4,7 @@
 #include "ack_queue.h"
 #include "logger.h"
 #include "gui.h"
+#include "status.h"
 
 //Telemetry params tel1 resp_time....
 
@@ -17,11 +18,17 @@ uint16_t ae1 = 0;
 uint16_t ae2 = 0;
 uint16_t ae3 = 0;
 uint16_t ae4 = 0;
+int fpga_state = 0;
 
 char buf[SCROLL_WIDTH];
 char *str;
 
 void update_telemetry(PayloadTelemetry* payload){
+	fpga_state = payload->state;
+	if(fpga_state >= 0 && fpga_state <= 5){
+		mode = fpga_state;
+	}
+
 	avg_control_loop_time = payload->avg_loop_time;
 	max_control_loop_time =  payload->max_loop_time;
 	system_response = 0;
@@ -30,8 +37,8 @@ void update_telemetry(PayloadTelemetry* payload){
 	yaw_response = payload->yaw_response;
 	ae1 = payload->ae1;
 	ae2 = payload->ae2;
-	ae2 = payload->ae2;
 	ae3 = payload->ae3;
+	ae4 = payload->ae4;
 }
 
 void handle_ack(Message *m){

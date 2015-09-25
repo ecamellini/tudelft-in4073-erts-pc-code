@@ -157,7 +157,11 @@ void *read_payload(int type){
 			payload[6] = fpga_getchar();
 			payload[5] = fpga_getchar();
 			payload[4] = fpga_getchar();
-			for(i=8; i < size; i = i+2) { //WRITE IN BIG ENDIAN
+			payload[11] = fpga_getchar();
+			payload[10] = fpga_getchar();
+			payload[9] = fpga_getchar();
+			payload[8] = fpga_getchar();
+			for(i=12; i < size; i = i+2) { //WRITE IN BIG ENDIAN
 				payload[i+1] = fpga_getchar();
 				payload[i] = fpga_getchar();
 			}
