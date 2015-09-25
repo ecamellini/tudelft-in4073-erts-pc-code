@@ -21,6 +21,7 @@ int main(int argc, char** argv){
 
 	char c;
 	Message *m;
+	bool safety_check = false;
 
 	init_program();
 
@@ -34,10 +35,24 @@ int main(int argc, char** argv){
 
 	for (;;) {
 
+/*
+		if(!safety_check){
+			print_scroll("Joystick values must be zero!", RED_BLACK);
+			while(1){
+				handle_joystick();
+				if(joystick_neutral){
+					break;
+				}
+			}
+			safety_check = true;
+			print_scroll("Starting program.", GREEN_BLACK);
+		}
+*/
+
 		if(CONNECTION_TIMEOUT != 0) { //SET TO 0 TO DISABLE
 			if((no_connection_time > CONNECTION_TIMEOUT) && fpga_connected){
 				print_scroll("Connection lost...", RED_BLACK);
-				end();
+				end_program();
 			}
 		}
 

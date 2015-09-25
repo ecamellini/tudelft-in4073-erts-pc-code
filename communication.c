@@ -48,6 +48,9 @@ void open_fpga(){
 		tcsetattr (fd_fpga, TCSANOW, &tty); // non-canonical
 
 		tcflush(fd_fpga, TCIOFLUSH); // flush I/O buffer
+
+		//Sending start byte
+		write(fd_fpga, "s\r", 2);
 	}
 }
 

@@ -21,6 +21,9 @@ extern uint16_t pitch;
 extern uint16_t yaw;
 
 extern bool joystick_connected;
+extern bool joystick_neutral;
+
+//Fpga
 extern bool fpga_connected;
 
 //QR status

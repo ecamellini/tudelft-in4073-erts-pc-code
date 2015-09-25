@@ -12,6 +12,7 @@ uint16_t pitch = 0;
 uint16_t yaw = 0;
 
 bool joystick_connected = false;
+bool joystick_neutral = false;
 
 int	axis[6];
 int	button[12];
@@ -26,6 +27,14 @@ void joystick_init(){
     joystick_connected = true;
     fcntl(fd_joy, F_SETFL, O_NONBLOCK);
   }
+}
+
+uint16_t lift_pre_process(int axis_value){
+  return -(axis_value/2 + 1) + 16384;
+  /*if(x < 8000)
+    return 0.5*x;
+  else
+    return 1.5*(x - 8000) + 4000;*/
 }
 
 void handle_joystick(){
@@ -47,10 +56,18 @@ void handle_joystick(){
       print_scroll("joystick: error reading (EAGAIN)", YELLOW_BLACK);
     } else {
       //print_joystick_readings();
-      lift = -(axis[3]/2 + 1) + 16384;
+      lift = lift_pre_process(axis[3]);
       roll = -axis[0];
       pitch = axis[1];
       yaw = axis[2];
+
+
+      if((lift != 0) || (yaw != 0) || (pitch != 0) || (roll != 0)){
+        joystick_neutral = false;
+      } else {
+        joystick_neutral =  true;
+      }
+      
 
       if(button[0]){
         end_program();
