@@ -41,7 +41,8 @@ extern int fpga_state;
 //QR status
 extern int avg_control_loop_time;
 extern int max_control_loop_time;
-extern int system_response;
+extern int avg_system_response;
+extern int max_system_response;
 extern uint16_t roll_response;
 extern uint16_t pitch_response;
 extern uint16_t yaw_response;
