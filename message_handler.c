@@ -3,9 +3,8 @@
  *------------------------------------------------------------
  */
 
-#include <string.h>
+#include <stdlib.h>
 #include "protocol.h"
-#include "stdio.h"
 #include "ack_queue.h"
 #include "logger.h"
 #include "gui.h"

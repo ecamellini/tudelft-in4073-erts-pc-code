@@ -1,3 +1,8 @@
+#ifndef COMMUNICATION_H
+#define COMMUNICATION_H
+
+#include "protocol.h"
+
 #define USB "/dev/ttyUSB0"
 #define CONNECTION_TIMEOUT 2000 //ms
 
@@ -9,3 +14,5 @@ int	fpga_getchar_nb();
 int fpga_getchar();
 void send_message(Message *m, int ack_enqueue);
 Message *receive_message();
+
+#endif

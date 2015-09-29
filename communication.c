@@ -78,12 +78,12 @@ int	fpga_getchar_nb()
 	unsigned char 	c;
 	result = read(fd_fpga, &c, 1);
 
-	if (result == 0)
+	if (result == 0){
 		return -1;
-	else
-	{
-		if(result != 1)
+	}else{
+		if(result != 1){
 			exit(0);
+		}
 		return (int) c;
 	}
 }
@@ -194,8 +194,9 @@ Message *receive_message(){
 	m->payload = read_payload(m->type);
 	unsigned char checksum = fpga_getchar();
 	m->check = calculate_checksum(m);
-	if(m->check != checksum)
+	if(m->check != checksum){
 		return NULL; //Checksum mismatch
-	else
+	}else{
 		return m;
+	}
 }

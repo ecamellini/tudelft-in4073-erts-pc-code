@@ -3,15 +3,10 @@
  *------------------------------------------------------------
  */
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <stdbool.h>
 #include <sys/time.h>
 #include <curses.h>
-#include "protocol.h"
 #include "communication.h"
 #include "message_handler.h"
-#include "joystick.h"
 #include "ack_queue.h"
 #include "gui.h"
 #include "keyboard.h"
@@ -47,9 +42,9 @@ int main(int argc, char** argv){
 				if(c == 'M'){ //New incoming message
 					gettimeofday(&no_connection_start, NULL);
 					m = receive_message();
-					if(m == NULL)
+					if(m == NULL){
 						print_scroll("Invalid message, discarded.", YELLOW_BLACK);
-					else{
+					}else{
 						handle_message(m);
 						m = NULL;
 					}

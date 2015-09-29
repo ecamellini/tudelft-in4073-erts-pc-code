@@ -81,7 +81,8 @@ Prints the messages that are in the ack queue.*/
 void print_ack_queue() {
   int i;
   for(i = 1; i < MESSAGE_TYPES; i++) {
-    if(queue[i] != NULL)
+    if(queue[i] != NULL){
       dump_msg(queue[i]);
+		}
   }
 }

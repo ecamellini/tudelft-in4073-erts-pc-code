@@ -52,11 +52,11 @@ void gui_exit(){
 int kbhit(){
     int ch = getch();
 
-    if (ch != ERR) {
-        ungetch(ch);
-        return 1;
+    if(ch != ERR){
+      ungetch(ch);
+      return 1;
     } else {
-        return 0;
+      return 0;
     }
 }
 

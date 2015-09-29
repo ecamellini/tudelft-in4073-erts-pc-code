@@ -5,7 +5,6 @@
 
 #include <stdlib.h>
 #include "joystick_handler.h"
-#include "protocol.h"
 #include "communication.h"
 #include "gui.h"
 #include "logger.h"

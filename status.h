@@ -1,3 +1,6 @@
+#ifndef STATUS_H
+#define STATUS_H
+
 /*------------------------------------------------------------
 * AUTHOR: Eric Camellini
 *------------------------------------------------------------
@@ -46,3 +49,5 @@ extern uint16_t ae1;
 extern uint16_t ae2;
 extern uint16_t ae3;
 extern uint16_t ae4;
+
+#endif

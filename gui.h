@@ -1,3 +1,6 @@
+#ifndef GUI_H
+#define GUI_H
+
 #define STATUS_X 60
 #define STATUS_Y 1
 #define STATUS_WIDTH 80
@@ -19,3 +22,5 @@ void gui_exit();
 int kbhit();
 void print_status();
 void print_scroll(char *fmt, int color_pair_id, ...);
+
+#endif

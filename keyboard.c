@@ -8,10 +8,7 @@
 #include "status.h"
 #include "sender.h"
 #include "gui.h"
-#include "protocol.h"
-#include "communication.h"
 #include "boot.h"
-#include "logger.h"
 
 #define KB_CHANGE_COMMAND 50 //How much the offset changes each keyboard hit for commands
 #define KB_CHANGE_PARAMS 1 //How much the offset changes each keyboard hit for parameter settings

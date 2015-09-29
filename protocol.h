@@ -1,4 +1,6 @@
-//#define ZERO '\x00'
+#ifndef PROTOCOL_H
+#define PROTOCOL_H
+
 #include <stdint.h>
 
 #define SEPARATOR "\x4D"
@@ -91,3 +93,5 @@ unsigned char calculate_checksum(Message *m);
 PayloadControl *new_payload_control(uint16_t lift, uint16_t roll, uint16_t pitch, uint16_t yaw);
 PayloadMode *new_payload_mode(uint8_t mode);
 PayloadParam *new_payload_param(uint16_t p, uint16_t p1, uint16_t p2);
+
+#endif
