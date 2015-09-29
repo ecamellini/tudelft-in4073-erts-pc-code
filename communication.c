@@ -8,6 +8,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <stdbool.h>
+#include <sys/time.h>
 #include "protocol.h"
 #include "communication.h"
 #include "ack_queue.h"
@@ -70,7 +71,7 @@ void close_fpga(){
  */
 
 
-/*__Author: Eric Camellini__
+/*__Taken from the terminal example code__
 Reads a byte sent by the fpga over the RS232 channel in a non blocking way.*/
 int	fpga_getchar_nb()
 {
@@ -90,12 +91,24 @@ int	fpga_getchar_nb()
 
 
 /*__Author: Eric Camellini__
-Reads a byte sent by the fpga over the RS232 channel in a blocking way.*/
-int 	fpga_getchar()
+Reads a byte sent by the fpga over the RS232 channel in a blocking way,
+with a timeout. Returns -1 if no char is received before the timeout. */
+struct timeval t_start, current;
+double blocking_time;
+#define CHAR_TIMEOUT 100
+
+int fpga_getchar()
 {
+	gettimeofday(&t_start, NULL);
 	int 	c;
-	while ((c = fpga_getchar_nb()) == -1)
-		;
+	while ((c = fpga_getchar_nb()) == -1){
+		gettimeofday(&current, NULL);
+		blocking_time = (current.tv_sec - t_start.tv_sec) * 1000.0;
+		blocking_time += (current.tv_usec - t_start.tv_usec) / 1000.0;
+		if(blocking_time > CHAR_TIMEOUT){
+			return -1;
+		}
+	}
 	return c;
 }
 
