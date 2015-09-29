@@ -131,5 +131,5 @@ void dump_msg(Message *m){
     //if((i&7)==0) printf("\n\r");
     print_scroll("%02X", GREEN_BLACK, p[i]);
   }
-	print_scroll("CHECKSUM: %02X", m->check);
+	print_scroll("CHECKSUM: %02X", GREEN_BLACK, m->check);
 }
