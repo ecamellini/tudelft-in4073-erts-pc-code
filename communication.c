@@ -105,6 +105,29 @@ int 	fpga_getchar()
  *------------------------------------------------------------
  */
 
+
+ /*__Author: Eric Camellini__
+ This function converts num in a little endian integer performing
+ byte swapping. Size is the bit size of num.
+ //http://stackoverflow.com/questions/19275955/convert-little-endian-to-big-endian
+ */
+int swap_endiannes(int num, int size){
+  switch (size) {
+    case 16:
+      return (num>>8) | (num<<8);
+
+    case 32:
+      return ((num>>24)&0xff)    | // move byte 3 to byte 0
+             ((num<<8)&0xff0000) | // move byte 1 to byte 2
+             ((num>>8)&0xff00)   | // move byte 2 to byte 1
+             ((num<<24)&0xff000000); // byte 0 to byte 3
+
+		default:
+			return -1;
+  }
+}
+
+
 /*__Author: Eric Camellini__
  Sends the message struct pointed by *m */
 void send_message(Message *m, int ack_enqueue){
@@ -113,16 +136,17 @@ void send_message(Message *m, int ack_enqueue){
 		write(fd_fpga, &m->type, 1);
 		//write(fd_fpga, m->payload, payload_size[m->type]);
 		int i;
+		int n;
 		if(payload_size[m->type] != 0){
 			if(payload_size[m->type] == 1){
 				write(fd_fpga, m->payload, 1);
 			}else{
 				/*Every message with payload_size != 1 contains 16-bits integers
 					that must be written with the correct endiannes*/
-				unsigned char *p = (unsigned char *) m->payload;
-				for(i=0; i < payload_size[m->type]; i = i+2) { //WRITE IN BIG ENDIAN
-					write(fd_fpga, &p[i+1], 1);
-					write(fd_fpga, &p[i], 1);
+				uint16_t *p = (uint16_t *) m->payload;
+				for(i=0; i < payload_size[m->type]/2; i++) { //WRITE IN BIG ENDIAN
+					n = swap_endiannes(p[i], 16);
+					write(fd_fpga, &n, 2);
 				}
 			}
 		}
@@ -142,43 +166,34 @@ void *read_payload(int type){
 	int size = payload_size[type];
 	unsigned char *payload = malloc(size);
 	int i;
+	for(i=0; i < size; i++) {
+		payload[i] = fpga_getchar();
+	}
 
-	switch (type) {
+	if(type == MESSAGE_LOG_SENSORS){
+		PayloadLogSensors *p = (PayloadLogSensors *) payload;
+		p->timestamp = swap_endiannes(p->timestamp, 32);
+		p->s1 = swap_endiannes(p->s1, 16);
+		p->s2 = swap_endiannes(p->s2, 16);
+		p->s3 = swap_endiannes(p->s3, 16);
+		p->s4 = swap_endiannes(p->s4, 16);
+		p->s5 = swap_endiannes(p->s5, 16);
+		p->s6 = swap_endiannes(p->s6, 16);
+		return p;
 
-		case MESSAGE_LOG_SENSORS:
-			payload[3] = fpga_getchar();
-			payload[2] = fpga_getchar();
-			payload[1] = fpga_getchar();
-			payload[0] = fpga_getchar();
-			for(i=4; i < size; i = i+2) { //WRITE IN BIG ENDIAN
-				payload[i+1] = fpga_getchar();
-				payload[i] = fpga_getchar();
-			}
-		break;
-
-		case MESSAGE_TELEMETRY:
-			payload[3] = fpga_getchar();
-			payload[2] = fpga_getchar();
-			payload[1] = fpga_getchar();
-			payload[0] = fpga_getchar();
-			payload[7] = fpga_getchar();
-			payload[6] = fpga_getchar();
-			payload[5] = fpga_getchar();
-			payload[4] = fpga_getchar();
-			payload[11] = fpga_getchar();
-			payload[10] = fpga_getchar();
-			payload[9] = fpga_getchar();
-			payload[8] = fpga_getchar();
-			for(i=12; i < size; i = i+2) { //WRITE IN BIG ENDIAN
-				payload[i+1] = fpga_getchar();
-				payload[i] = fpga_getchar();
-			}
-		break;
-
-		default:
-		  for(i=0; i < size; i++)
-			  payload[i] = fpga_getchar();
-		  break;
+	} else if(type == MESSAGE_TELEMETRY){
+		PayloadTelemetry *p = (PayloadTelemetry *) payload;
+		p->avg_loop_time = swap_endiannes(p->avg_loop_time, 32);
+		p->max_loop_time = swap_endiannes(p->max_loop_time, 32);
+		p->state = swap_endiannes(p->state, 32);
+		p->roll_response = swap_endiannes(p->roll_response, 16);
+		p->pitch_response = swap_endiannes(p->pitch_response, 16);
+		p->yaw_response = swap_endiannes(p->yaw_response, 16);
+		p->ae1 = swap_endiannes(p->ae1, 16);
+		p->ae2 = swap_endiannes(p->ae2, 16);
+		p->ae3 = swap_endiannes(p->ae3, 16);
+		p->ae4 = swap_endiannes(p->ae4, 16);
+		return p;
 	}
 
 	return payload;

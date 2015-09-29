@@ -15,7 +15,7 @@ Sends a message with the current p, p1, p2 control paramters. */
 void send_params(){
 	PayloadParam *payload = new_payload_param(p, p1, p2);
 	Message *m = new_message(MESSAGE_PARAM, payload);
-	//dump_msg(m);
+	dump_msg(m);
 	send_message(m, 1); //Ack
 }
 
