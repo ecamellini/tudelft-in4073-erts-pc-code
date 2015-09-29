@@ -147,7 +147,7 @@ void handle_keyboard_input(int ch){
 
       //OTHER BUTTONS
     default:
-        print_scroll("Invalid key.", YELLOW_BLACK);
+        print_scroll("Invalid key: %d.", YELLOW_BLACK, ch);
         break;
   }
 }

@@ -23,7 +23,6 @@ uint16_t ae3 = 0;
 uint16_t ae4 = 0;
 int fpga_state = 0;
 
-char buf[SCROLL_WIDTH];
 char *str;
 
 
@@ -53,8 +52,7 @@ Removes an acknowledged message from the ack queue. */
 void handle_ack(Message *m){
 	Message *acked = acknowledge(((PayloadAck *) m->payload)->ack_type);
 	if(acked != NULL){
-		sprintf(((char *) &buf), "Ack received for msg type %d.", acked->type);
-		print_scroll(((char *) &buf), GREEN_BLACK);
+		print_scroll("Ack received for msg type %d.", GREEN_BLACK, acked->type);
 		//dump_msg(acked);
 	}else{
 		print_scroll("Unexpected ack, ignored.", YELLOW_BLACK);

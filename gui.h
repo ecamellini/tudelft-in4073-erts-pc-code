@@ -18,4 +18,4 @@ void gui_init();
 void gui_exit();
 int kbhit();
 void print_status();
-void print_scroll(char *str, int color_pair_id);
+void print_scroll(char *fmt, int color_pair_id, ...);

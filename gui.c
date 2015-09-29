@@ -2,11 +2,12 @@
  * AUTHOR: Eric Camellini
  *------------------------------------------------------------
  */
- 
+
 #include <curses.h>
 #include <locale.h>
 #include <fcntl.h>
 #include <unistd.h>
+#include <stdarg.h>
 #include "gui.h"
 #include "status.h"
 #include "protocol.h"
@@ -75,12 +76,21 @@ void update_scroll(){
 /*__Author: Eric Camellini__
 Prints the string pointed by *str to the scroll window, with the colors
 indicated by the color_pair_id (ids are defined in gui.h) */
-void print_scroll(char *str, int color_pair_id){
+void print_scroll(char *fmt, int color_pair_id, ...){
+
+  va_list ap;
+  va_start(ap, color_pair_id);
+
+  char buf[SCROLL_WIDTH];
+  vsprintf(buf, fmt, ap);
+  va_end(ap);
+
   wattron(scroll_win, COLOR_PAIR(color_pair_id));
-  mvwprintw(scroll_win, n_scroll, 0, str);
+  mvwprintw(scroll_win, n_scroll, 0, buf);
   wattroff(scroll_win, COLOR_PAIR(color_pair_id));
+
   update_scroll();
-  log_console_line(str);
+  log_console_line(buf);
 }
 
 
@@ -115,15 +125,11 @@ http://www.linuxquestions.org/questions/programming-9/calculating-checksum-of-a-
 void dump_msg(Message *m){
 	unsigned char *p = (unsigned char *) m->payload;
   int i;
-	char buf[SCROLL_WIDTH];
-	sprintf(((char *) &buf), "TYPE: %02X", m->type);
-	print_scroll(((char *) &buf), GREEN_BLACK);
+	print_scroll("TYPE: %02X", GREEN_BLACK, m->type);
 	print_scroll("PAYLOAD:", GREEN_BLACK);
 	for(i=0; i<payload_size[m->type]; i++){
     //if((i&7)==0) printf("\n\r");
-		sprintf(((char *) &buf), "%02X", p[i]);
-    print_scroll(((char *) &buf), GREEN_BLACK);
+    print_scroll("%02X", GREEN_BLACK, p[i]);
   }
-	sprintf(((char *) &buf), "CHECKSUM: %02X", m->check);
-	print_scroll(((char *) &buf), GREEN_BLACK);
+	print_scroll("CHECKSUM: %02X", m->check);
 }
