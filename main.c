@@ -16,9 +16,9 @@
 #include "joystick_handler.h"
 #include "boot.h"
 
-#define COMMAND_PERIOD 50 //milliseconds
-#define N_MEASUREMENTS 64
-#define COMMUNICATION_TIME 2
+#define COMMAND_PERIOD 50 //ms
+#define N_MEASUREMENTS 64 //ms
+#define COMMUNICATION_TIME 2 //ms
 
 int avg_system_response = 0;
 int max_system_response = 0;
@@ -26,7 +26,7 @@ int max_system_response = 0;
 double time_measurements[N_MEASUREMENTS];
 int current_measurement = 0;
 
-void update_response_time(double t){
+void update_response_time(double t /*microseconds*/){
 	time_measurements[current_measurement] = t;
 	current_measurement++;
 	if(current_measurement == 63){
@@ -43,8 +43,8 @@ void update_response_time(double t){
 		sum += time_measurements[i];
 	}
 
-	max_system_response = (int) max + COMMUNICATION_TIME*1000 + max_control_loop_time;
-	avg_system_response = (int) sum/N_MEASUREMENTS + COMMUNICATION_TIME*1000 + avg_control_loop_time;
+	max_system_response = (int) max + COMMUNICATION_TIME*1000 + max_control_loop_time + (COMMAND_PERIOD * 1000);
+	avg_system_response = (int) sum/N_MEASUREMENTS + COMMUNICATION_TIME*1000 + avg_control_loop_time + (COMMAND_PERIOD * 1000)/2;
 
 }
 /*__Author: Eric Camellini__
