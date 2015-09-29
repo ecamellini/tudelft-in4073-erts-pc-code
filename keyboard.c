@@ -1,3 +1,8 @@
+/*------------------------------------------------------------
+ * AUTHOR: Eric Camellini
+ *------------------------------------------------------------
+ */
+
 #include <curses.h>
 #include <stdlib.h>
 #include "status.h"
@@ -23,6 +28,9 @@ uint16_t p2 = 40;
 
 int mode = 0;
 
+
+/*__Author: Eric Camellini__
+Calls the handler for each supported key. */
 void handle_keyboard_input(int ch){
   switch(ch){
     case -1:

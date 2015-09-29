@@ -1,3 +1,11 @@
+/*------------------------------------------------------------
+* AUTHOR: Eric Camellini
+*------------------------------------------------------------
+*/
+
+/*This file contains the status of the program: all the variables are
+extern, defined and initialized in other files.
+It is sufficient to include this file in order to access or modify them. */
 #include <stdint.h>
 #include <stdbool.h>
 
@@ -26,6 +34,7 @@ extern bool joystick_neutral;
 //Fpga
 extern bool fpga_connected;
 extern int fpga_state;
+
 //QR status
 extern int avg_control_loop_time;
 extern int max_control_loop_time;

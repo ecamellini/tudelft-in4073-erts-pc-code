@@ -2,6 +2,7 @@
  * AUTHOR: Eric Camellini
  *------------------------------------------------------------
  */
+
 #include <termios.h>
 #include <stdlib.h>
 #include <fcntl.h>
@@ -17,6 +18,7 @@
  */
 int fd_fpga;
 bool fpga_connected = false;
+
 
 /*__Author: Eric Camellini__
 Opens RS232 channel to communicate with the fpga, and sets its parameters*/
@@ -63,9 +65,10 @@ void close_fpga(){
 
 
 /*------------------------------------------------------------
- * Communication
+ * Fpga readings
  *------------------------------------------------------------
  */
+
 
 /*__Author: Eric Camellini__
 Reads a byte sent by the fpga over the RS232 channel in a non blocking way.*/
@@ -95,6 +98,7 @@ int 	fpga_getchar()
 		;
 	return c;
 }
+
 
 /*------------------------------------------------------------
  * Message sending and receiving
@@ -130,6 +134,10 @@ void send_message(Message *m, int ack_enqueue){
 	}
 }
 
+
+/*__Author: Eric Camellini__
+This function reads the payload in the correct way,
+handling also the endiannes for the various integer values */
 void *read_payload(int type){
 	int size = payload_size[type];
 	unsigned char *payload = malloc(size);
@@ -175,6 +183,7 @@ void *read_payload(int type){
 
 	return payload;
 }
+
 
 /*__Author: Eric Camellini__
  Reads the bytes of an incoming message, puts it in a Message struct and

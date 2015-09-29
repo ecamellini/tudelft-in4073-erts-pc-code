@@ -1,3 +1,8 @@
+/*------------------------------------------------------------
+ * AUTHOR: Eric Camellini
+ *------------------------------------------------------------
+ */
+ 
 #include <curses.h>
 #include <locale.h>
 #include <fcntl.h>
@@ -11,6 +16,7 @@ int n_scroll = 0;
 
 WINDOW *scroll_win;
 WINDOW *win_status;
+
 
 /*__Author: Eric Camellini__
 Initializes the GUI. */
@@ -81,12 +87,17 @@ void print_scroll(char *str, int color_pair_id){
 /*__Author: Eric Camellini__
 Prints the status of the system in the status window. */
 void print_status(){
+  //Readings and pc code status
 	mvwprintw(win_status,0,0,"Lift: %d, Roll: %d, Pitch: %d, Yaw: %d\n\r",(int16_t)lift,(int16_t)roll,(int16_t)pitch,(int16_t)yaw);
 	mvwprintw(win_status,1,0,"Lift trim: %d, Roll trim: %d, Pitch trim: %d, Yaw trim: %d\n\r",(int16_t)lift_trim,(int16_t)roll_trim,(int16_t)pitch_trim,(int16_t)yaw_trim);
 	mvwprintw(win_status,2,0,"p: %d, p1: %d, p1: %d\n\r",p,p1,p2);
 	mvwprintw(win_status,3,0,"Mode: %d\n\r", mode);
+
+  //Connection info
  	mvwprintw(win_status,5,0,"Fpga Connected: %s\n\r", fpga_connected == 1 ? "Yes" : "No");
 	mvwprintw(win_status,6,0,"Joystick Connected: %s\n\r", joystick_connected ? "Yes" : "No");
+
+  //Fpga telemetry data
   mvwprintw(win_status,8,0,"Fpga state: %d\n\r", fpga_state);
   mvwprintw(win_status,9,0,"Avg loop time: %d, Max loop time: %d\n\r", avg_control_loop_time, max_control_loop_time);
   mvwprintw(win_status,10,0,"System response: %d\n\r", system_response); //To Do
@@ -95,8 +106,8 @@ void print_status(){
   mvwprintw(win_status,13,0,"Yaw response: %d\n\r", yaw_response);
   mvwprintw(win_status,14,0,"ae1: %d, ae2: %d, ae3: %d, ae4: %d\n\r", ae1, ae2, ae3, ae4);
 	wrefresh(win_status);
-	//print_telemetry();
 }
+
 
 /*__Author: Eric Camellini__
 Prints the bytes of a the message pointed by *m using hexadecimal notation.

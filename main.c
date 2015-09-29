@@ -1,3 +1,8 @@
+/*------------------------------------------------------------
+ * AUTHOR: Eric Camellini
+ *------------------------------------------------------------
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -17,11 +22,13 @@
 
 #define COMMAND_PERIOD 50 //milliseconds
 
+
+/*__Author: Eric Camellini__
+Main scheduler, runs the mainloop and calls the timed actions. */
 int main(int argc, char** argv){
 
 	char c;
 	Message *m;
-	bool safety_check = false;
 
 	init_program();
 
@@ -34,27 +41,6 @@ int main(int argc, char** argv){
 	gettimeofday(&no_connection_start, NULL);
 
 	for (;;) {
-
-/*
-		if(!safety_check){
-			print_scroll("Joystick values must be zero!", RED_BLACK);
-			while(1){
-				handle_joystick();
-				if(joystick_neutral){
-					break;
-				}
-			}
-			safety_check = true;
-			print_scroll("Starting program.", GREEN_BLACK);
-		}
-*/
-
-		if(CONNECTION_TIMEOUT != 0) { //SET TO 0 TO DISABLE
-			if((no_connection_time > CONNECTION_TIMEOUT) && fpga_connected){
-				print_scroll("Connection lost...", RED_BLACK);
-				end_program();
-			}
-		}
 
 		if(fpga_connected){
 			if ((c = fpga_getchar_nb()) != -1) {
@@ -87,10 +73,12 @@ int main(int argc, char** argv){
 		no_connection_time = (current.tv_sec - no_connection_start.tv_sec) * 1000.0;
 		no_connection_time += (current.tv_usec - no_connection_start.tv_usec) / 1000.0;
 
-		if(ack_period_time > ACK_TIMEOUT){
-			resend_ack_queue();
-			//print_ack_queue();
-			gettimeofday(&ack_period_start, NULL);
+		//Connection timeout
+		if(CONNECTION_TIMEOUT != 0) { //SET TO 0 TO DISABLE
+			if((no_connection_time > CONNECTION_TIMEOUT) && fpga_connected){
+				print_scroll("Connection lost...", RED_BLACK);
+				end_program();
+			}
 		}
 
 		//Joystick
@@ -100,9 +88,14 @@ int main(int argc, char** argv){
 			send_commands();
 		}
 
-    print_status();
-    //system("clear");
+		//Message resending
+		if(ack_period_time > ACK_TIMEOUT){
+			resend_ack_queue();
+			//print_ack_queue();
+			gettimeofday(&ack_period_start, NULL);
+		}
 
+    print_status();
 	}
 
 	end_program();

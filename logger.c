@@ -1,4 +1,10 @@
+/*------------------------------------------------------------
+ * AUTHOR: Eric Camellini
+ *------------------------------------------------------------
+ */
+ 
 #include <stdio.h>
+#include <sys/stat.h>
 #include "protocol.h"
 #include "gui.h"
 
@@ -8,7 +14,11 @@
 FILE *log_sensors;
 FILE *log_console;
 
+
+/*__Author: Eric Camellini__
+Initializes the log files. */
 void init_logger(){
+  mkdir("logs", S_IRWXU | S_IRWXG | S_IRWXO);
   log_sensors = fopen(LOG_SENSORS_PATH,"w+");
   if(log_sensors == NULL){
     print_scroll("Error opening sensors log file.", YELLOW_BLACK);
@@ -19,6 +29,9 @@ void init_logger(){
   }
 }
 
+
+/*__Author: Eric Camellini__
+Writes a sensor log line in the respective log file. */
 void log_sensors_line(PayloadLogSensors *p){
   //print_scroll("Printing sensors log line.", GREEN_BLACK);
   fprintf(log_sensors, "%d,", p->timestamp);
@@ -30,10 +43,16 @@ void log_sensors_line(PayloadLogSensors *p){
   fprintf(log_sensors, "%d\n", p->s6);
 }
 
+
+/*__Author: Eric Camellini__
+Writes a console log line in the respective file.*/
 void log_console_line(char *str){
   fprintf(log_console, "%s\n",str);
 }
 
+
+/*__Author: Eric Camellini__
+Closes the log files. */
 void exit_logger(){
   fclose(log_sensors);
   fclose(log_console);

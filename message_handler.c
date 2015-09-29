@@ -1,3 +1,8 @@
+/*------------------------------------------------------------
+ * AUTHOR: Eric Camellini
+ *------------------------------------------------------------
+ */
+
 #include <string.h>
 #include "protocol.h"
 #include "stdio.h"
@@ -5,8 +10,6 @@
 #include "logger.h"
 #include "gui.h"
 #include "status.h"
-
-//Telemetry params tel1 resp_time....
 
 int avg_control_loop_time = 0;
 int max_control_loop_time = 0;
@@ -23,6 +26,9 @@ int fpga_state = 0;
 char buf[SCROLL_WIDTH];
 char *str;
 
+
+/*__Author: Eric Camellini__
+Updates the telemetry data with the most recent ones received by the fpga. */
 void update_telemetry(PayloadTelemetry* payload){
 	fpga_state = payload->state;
 	if(fpga_state >= 0 && fpga_state <= 5){
@@ -41,6 +47,9 @@ void update_telemetry(PayloadTelemetry* payload){
 	ae4 = payload->ae4;
 }
 
+
+/*__Author: Eric Camellini__
+Removes an acknowledged message from the ack queue. */
 void handle_ack(Message *m){
 	Message *acked = acknowledge(((PayloadAck *) m->payload)->ack_type);
 	if(acked != NULL){
@@ -52,6 +61,9 @@ void handle_ack(Message *m){
 	}
 }
 
+
+/*__Author: Eric Camellini__
+Calls the handler for a certain message type. */
 void handle_message(Message *m){
 
 	switch (m->type) {

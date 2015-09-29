@@ -1,3 +1,8 @@
+/*------------------------------------------------------------
+ * AUTHOR: Eric Camellini
+ *------------------------------------------------------------
+ */
+
 #include <fcntl.h>
 #include <unistd.h>
 #include <errno.h>
@@ -22,6 +27,9 @@ int	button[12];
 struct js_event js;
 int fd_joy;
 
+
+/*__Author: Eric Camellini__
+Initializes the joystick descriptor. */
 void joystick_init(){
   if ((fd_joy = open(JOYSTICK, O_RDONLY)) >= 0) {
     joystick_connected = true;
@@ -29,6 +37,10 @@ void joystick_init(){
   }
 }
 
+
+/*__Author: Eric Camellini__
+Maps the lift readings from the joystick
+to the correct value to send to the QR */
 uint16_t lift_pre_process(int axis_value){
   return -(axis_value/2 + 1) + 16384;
   /*if(x < 8000)
@@ -37,6 +49,10 @@ uint16_t lift_pre_process(int axis_value){
     return 1.5*(x - 8000) + 4000;*/
 }
 
+
+/*__Author: Eric Camellini__
+Fills the global lift, roll, pitch, yaw variables with the
+current joystick readings */
 void handle_joystick(){
   if(joystick_connected){
     while (read(fd_joy, &js, sizeof(struct js_event)) == sizeof(struct js_event))  {
@@ -61,13 +77,11 @@ void handle_joystick(){
       pitch = axis[1];
       yaw = axis[2];
 
-
       if((lift != 0) || (yaw != 0) || (pitch != 0) || (roll != 0)){
         joystick_neutral = false;
       } else {
         joystick_neutral =  true;
       }
-      
 
       if(button[0]){
         end_program();
@@ -77,6 +91,9 @@ void handle_joystick(){
   }
 }
 
+
+/*__Author: Eric Camellini__
+Closes the joistick descriptor. */
 void close_joystick(){
   close(fd_joy);
 }

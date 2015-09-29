@@ -2,9 +2,11 @@
 * AUTHOR: Eric Camellini
 *------------------------------------------------------------
 */
+
 #include <stdlib.h>
 #include <stdio.h>
 #include "protocol.h"
+
 
 /*
 Size of the payloads, must be addressed using payload_size[msg-type] */
@@ -74,24 +76,3 @@ Message *new_message(uint8_t type, void *payload){
 	m->check = calculate_checksum(m);
 	return m;
 }
-
-/*------------------------------------------------------------
- * Test main
- *------------------------------------------------------------
-int main(int argc, char** argv){
-	term_initio();
-	open_fpga();
-
-	while (getchar() != 27) {
-		if(getchar() == 'm'){
-			PayloadControl *p = new_payload_control(3130,2021,3010,1400);
-			Message *m = new_message(MESSAGE_CONTROL, p);
-			dump_msg(m);
-			send_message(m);
-		}
-	}
-
-	term_exitio();
-	close_fpga();
-}
-*/
