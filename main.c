@@ -5,6 +5,7 @@
 
 #include <sys/time.h>
 #include <curses.h>
+#include <string.h>
 #include "communication.h"
 #include "message_handler.h"
 #include "ack_queue.h"
@@ -40,9 +41,9 @@ int main(int argc, char** argv){
 
 		if(fpga_connected){
 			if ((c = fpga_getchar_nb()) != -1) {
-				if(c == SEPARATOR){ //New incoming message
+				if(strcmp(&c,SEPARATOR) == 0){ //New incoming message
 					start_timer(&t_no_connection_time);
-					if(m = receive_message()){
+					if((m = receive_message())){
 						handle_message(m);
 						m = NULL;
 					}else{

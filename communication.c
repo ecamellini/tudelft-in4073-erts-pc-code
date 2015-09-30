@@ -17,7 +17,7 @@
  * Communication setup
  *------------------------------------------------------------
  */
-#define START_FPGA_BYTE 's'
+#define START_FPGA_BYTE "s"
 
 int fd_fpga;
 bool fpga_connected = false;
