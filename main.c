@@ -33,7 +33,6 @@ int main(int argc, char** argv){
 	start_timer(&t_no_connection_time);
 
 	init_program();
-	start_fpga_program();
 
 	for (;;) {
 

@@ -4,21 +4,28 @@
 */
 
 #include <stdlib.h>
+#include <unistd.h>
+#include <stdio.h>
 #include "joystick_handler.h"
 #include "communication.h"
 #include "gui.h"
 #include "logger.h"
 #include "status.h"
 
+#define INITIAL_DELAY 1 //Seconds
+
 /*__Author: Eric Camellini__
 This function calls all the operations
 that must be performed at program startup */
 void init_program(){
   load_status();
-  gui_init();
   init_logger();
 	open_fpga();
-	joystick_init();
+  joystick_init();
+  start_fpga_program();
+  fprintf(stderr, "Starting application...");
+  sleep(INITIAL_DELAY);
+  gui_init();
 }
 
 /*__Author: Eric Camellini__
