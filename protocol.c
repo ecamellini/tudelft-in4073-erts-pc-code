@@ -10,7 +10,7 @@
 /*
 Size of the payloads, must be addressed using payload_size[msg-type] */
 int payload_size[MESSAGE_TYPES + 1] = {0 /*nothing*/,
-																			 8 /*control*/,
+																			 5 /*control*/,
 																			 1 /*mode*/,
 																			 6 /*param*/,
 																			 30 /*debug*/,
@@ -23,7 +23,7 @@ int payload_size[MESSAGE_TYPES + 1] = {0 /*nothing*/,
 
 /*__Author: Eric Camellini__
 Creates a new PayloadControl structure and returns a pointer to it.*/
-PayloadControl *new_payload_control(uint16_t lift, uint16_t roll, uint16_t pitch, uint16_t yaw){
+PayloadControl *new_payload_control(uint16_t lift, int8_t roll, int8_t pitch, int8_t yaw){
 	PayloadControl *m = (PayloadControl *) malloc(sizeof(PayloadControl));
 	m->lift = lift;
 	m->roll = roll;

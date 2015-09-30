@@ -20,6 +20,7 @@ uint16_t p = P_INIT;
 uint16_t p1 = P1_INIT;
 uint16_t p2 = P2_INIT;
 
+
 /*__Author: Eric Camellini__
 Loads the saved control parameters if the corresponding file exists. */
 void load_status(){
@@ -40,6 +41,7 @@ void load_status(){
     fclose(status_file);
   }
 }
+
 
 /*__Author: Eric Camellini__
 Saves the current control parameters in a file. */

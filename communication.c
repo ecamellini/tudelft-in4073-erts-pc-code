@@ -124,27 +124,51 @@ int fpga_getchar()
  *------------------------------------------------------------
  */
 
+
+/*__Author: Eric Camellini__
+Sends the message payload, performing endiannes handling if needed. */
+void send_payload(Message *m){
+	int i;
+	unsigned char *p;
+
+  switch (m->type) {
+		case 0:
+		break;
+
+  	case MESSAGE_PARAM:
+		  p = (unsigned char *) m->payload;
+		  for(i=0; i < payload_size[m->type]; i = i+2) {
+			  write(fd_fpga, &p[i+1], 1);
+			  write(fd_fpga, &p[i], 1);
+		  }
+		break;
+
+		case MESSAGE_CONTROL:
+			p = (unsigned char *) m->payload;
+			write(fd_fpga, &p[1], 1); //Lift is 2 bytes, big endian conversion
+			write(fd_fpga, &p[0], 1);
+			for(i=2; i < payload_size[m->type]; i++) { //WRITE IN BIG ENDIAN
+				write(fd_fpga, &p[i], 1);
+			}
+			break;
+			
+		default:
+		  p = (unsigned char *) m->payload;
+		  for(i=0; i < payload_size[m->type]; i++) { //WRITE IN BIG ENDIAN
+				write(fd_fpga, &p[i], 1);
+			}
+		break;
+  }
+}
+
+
 /*__Author: Eric Camellini__
  Sends the message struct pointed by *m */
 void send_message(Message *m, int ack_enqueue){
 	if(fpga_connected){
 		write(fd_fpga, &SEPARATOR, 1);
 		write(fd_fpga, &m->type, 1);
-		//write(fd_fpga, m->payload, payload_size[m->type]);
-		int i;
-		if(payload_size[m->type] != 0){
-			if(payload_size[m->type] == 1){
-				write(fd_fpga, m->payload, 1);
-			}else{
-				/*Every message with payload_size != 1 contains 16-bits integers
-					that must be written with the correct endiannes*/
-				unsigned char *p = (unsigned char *) m->payload;
-				for(i=0; i < payload_size[m->type]; i = i+2) { //WRITE IN BIG ENDIAN
-					write(fd_fpga, &p[i+1], 1);
-					write(fd_fpga, &p[i], 1);
-				}
-			}
-		}
+		send_payload(m);
 		write(fd_fpga, &m->check, 1);
 
 		if(ack_enqueue){

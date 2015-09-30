@@ -20,6 +20,8 @@
 
 #define ACK_TIMEOUT 100 //milliseconds
 
+#define DEBUG_SIZE 30
+
 extern int payload_size[MESSAGE_TYPES + 1];
 
 //Messages to send
@@ -33,9 +35,9 @@ typedef struct {
 
 typedef struct {
   uint16_t lift;
-  uint16_t roll;
-  uint16_t pitch;
-  uint16_t yaw;
+  int8_t roll;
+  int8_t pitch;
+  int8_t yaw;
 } PayloadControl;
 
 typedef struct {
@@ -50,7 +52,7 @@ typedef struct {
 
 //Messages to receive
 typedef struct {
-  char debug[30];
+  char debug[DEBUG_SIZE];
 } PayloadDebug;
 
 typedef struct {
@@ -81,16 +83,10 @@ typedef struct {
   uint16_t ae4;
 } PayloadTelemetry;
 
-/*
-typedef struct {
-
-} PayloadTelemetry;
-*/
-
 void dump_msg(Message *m);
 Message *new_message(uint8_t type, void *payload);
 unsigned char calculate_checksum(Message *m);
-PayloadControl *new_payload_control(uint16_t lift, uint16_t roll, uint16_t pitch, uint16_t yaw);
+PayloadControl *new_payload_control(uint16_t lift, int8_t roll, int8_t pitch, int8_t yaw);
 PayloadMode *new_payload_mode(uint8_t mode);
 PayloadParam *new_payload_param(uint16_t p, uint16_t p1, uint16_t p2);
 

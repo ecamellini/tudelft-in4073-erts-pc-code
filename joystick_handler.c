@@ -12,9 +12,9 @@
 #include "boot.h"
 
 uint16_t lift = 0;
-uint16_t roll = 0;
-uint16_t pitch = 0;
-uint16_t yaw = 0;
+int8_t roll = 0;
+int8_t pitch = 0;
+int8_t yaw = 0;
 
 bool joystick_connected = false;
 bool joystick_neutral = false;
@@ -42,7 +42,7 @@ void joystick_init(){
 Maps the lift readings from the joystick
 to the correct value to send to the QR */
 uint16_t lift_pre_process(int axis_value){
-  return -(axis_value/2 + 1) + 16384;
+  return (-(axis_value/2 + 1) + 16384) >> 5;
   /*if(x < 8000)
     return 0.5*x;
   else
@@ -71,11 +71,12 @@ void handle_joystick(){
     if (errno != EAGAIN) {
       print_scroll("joystick: error reading (EAGAIN)", YELLOW_BLACK);
     } else {
+
       //print_joystick_readings();
       lift = lift_pre_process(axis[3]);
-      roll = -axis[0];
-      pitch = axis[1];
-      yaw = axis[2];
+      roll = -axis[0]/256;
+      pitch = axis[1]/256;
+      yaw = axis[2]/256;
 
       if((lift != 0) || (yaw != 0) || (pitch != 0) || (roll != 0)){
         joystick_neutral = false;

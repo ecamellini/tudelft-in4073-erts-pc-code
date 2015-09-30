@@ -12,11 +12,21 @@ It is sufficient to include this file in order to access or modify them. */
 #include <stdint.h>
 #include <stdbool.h>
 
+#define MAX_COMMAND 127
+#define MIN_COMMAND -128
+#define MAX_LIFT 1023
+#define MIN_LIFT 0
+
+extern uint16_t tot_lift;
+extern int8_t tot_roll;
+extern int8_t tot_pitch;
+extern int8_t tot_yaw;
+
 //Static command trims
 extern uint16_t lift_trim;
-extern uint16_t roll_trim;
-extern uint16_t pitch_trim;
-extern uint16_t yaw_trim;
+extern int8_t roll_trim;
+extern int8_t pitch_trim;
+extern int8_t yaw_trim;
 
 //Control parameters
 extern uint16_t p;
@@ -27,9 +37,9 @@ extern int mode;
 
 //Joystick
 extern uint16_t lift;
-extern uint16_t roll;
-extern uint16_t pitch;
-extern uint16_t yaw;
+extern int8_t roll;
+extern int8_t pitch;
+extern int8_t yaw;
 
 extern bool joystick_connected;
 extern bool joystick_neutral;

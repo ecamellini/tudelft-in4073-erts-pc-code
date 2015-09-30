@@ -98,23 +98,24 @@ void print_scroll(char *fmt, int color_pair_id, ...){
 Prints the status of the system in the status window. */
 void print_status(){
   //Readings and pc code status
-	mvwprintw(win_status,0,0,"Lift: %d, Roll: %d, Pitch: %d, Yaw: %d\n\r",(int16_t)lift,(int16_t)roll,(int16_t)pitch,(int16_t)yaw);
-	mvwprintw(win_status,1,0,"Lift trim: %d, Roll trim: %d, Pitch trim: %d, Yaw trim: %d\n\r",(int16_t)lift_trim,(int16_t)roll_trim,(int16_t)pitch_trim,(int16_t)yaw_trim);
-	mvwprintw(win_status,2,0,"p: %d, p1: %d, p1: %d\n\r",p,p1,p2);
-	mvwprintw(win_status,3,0,"Mode: %d\n\r", mode);
+  mvwprintw(win_status,0,0,"Lift tot: %u, Roll tot: %d, Pitch tot: %d, Yaw tot: %d\n\r",tot_lift, tot_roll, tot_pitch, tot_yaw);
+	mvwprintw(win_status,1,0,"Lift: %u, Roll: %d, Pitch: %d, Yaw: %d\n\r",lift, roll, pitch, yaw);
+	mvwprintw(win_status,2,0,"Lift trim: %u, Roll trim: %d, Pitch trim: %d, Yaw trim: %d\n\r", lift_trim, roll_trim, pitch_trim, yaw_trim);
+	mvwprintw(win_status,3,0,"p: %d, p1: %d, p1: %d\n\r",p,p1,p2);
+	mvwprintw(win_status,4,0,"Mode: %d\n\r", mode);
 
   //Connection info
- 	mvwprintw(win_status,5,0,"Fpga Connected: %s\n\r", fpga_connected == 1 ? "Yes" : "No");
-	mvwprintw(win_status,6,0,"Joystick Connected: %s\n\r", joystick_connected ? "Yes" : "No");
+ 	mvwprintw(win_status,6,0,"Fpga Connected: %s\n\r", fpga_connected == 1 ? "Yes" : "No");
+	mvwprintw(win_status,7,0,"Joystick Connected: %s\n\r", joystick_connected ? "Yes" : "No");
 
   //Fpga telemetry data
-  mvwprintw(win_status,8,0,"Fpga state: %d\n\r", fpga_state);
-  mvwprintw(win_status,9,0,"Avg loop time: %d us, Max loop time: %d us\n\r", avg_control_loop_time, max_control_loop_time);
-  mvwprintw(win_status,10,0,"Avg system response: %d us, Max system response: %d us\n\r", avg_system_response, max_system_response); //To Do
-  mvwprintw(win_status,11,0,"Roll response: %d\n\r", roll_response);
-  mvwprintw(win_status,12,0,"Pitch response: %d\n\r", pitch_response);
-  mvwprintw(win_status,13,0,"Yaw response: %d\n\r", yaw_response);
-  mvwprintw(win_status,14,0,"ae1: %d, ae2: %d, ae3: %d, ae4: %d\n\r", ae1, ae2, ae3, ae4);
+  mvwprintw(win_status,9,0,"Fpga state: %d\n\r", fpga_state);
+  mvwprintw(win_status,10,0,"Avg loop time: %d us, Max loop time: %d us\n\r", avg_control_loop_time, max_control_loop_time);
+  mvwprintw(win_status,11,0,"Avg system response: %d us, Max system response: %d us\n\r", avg_system_response, max_system_response); //To Do
+  mvwprintw(win_status,12,0,"Roll response: %d\n\r", roll_response);
+  mvwprintw(win_status,13,0,"Pitch response: %d\n\r", pitch_response);
+  mvwprintw(win_status,14,0,"Yaw response: %d\n\r", yaw_response);
+  mvwprintw(win_status,15,0,"ae1: %d, ae2: %d, ae3: %d, ae4: %d\n\r", ae1, ae2, ae3, ae4);
 	wrefresh(win_status);
 }
 
