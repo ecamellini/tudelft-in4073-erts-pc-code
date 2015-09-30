@@ -12,7 +12,6 @@
 
 int avg_control_loop_time = 0;
 int max_control_loop_time = 0;
-int system_response = 0;
 uint16_t roll_response = 0;
 uint16_t pitch_response = 0;
 uint16_t yaw_response = 0;
@@ -35,7 +34,6 @@ void update_telemetry(PayloadTelemetry* payload){
 
 	avg_control_loop_time = payload->avg_loop_time;
 	max_control_loop_time =  payload->max_loop_time;
-	system_response = 0;
 	roll_response = payload->roll_response;
 	pitch_response = payload->pitch_response;
 	yaw_response = payload->yaw_response;
