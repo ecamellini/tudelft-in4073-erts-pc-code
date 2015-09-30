@@ -32,21 +32,21 @@ int main(int argc, char** argv){
 	start_timer(&t_no_connection_time);
 
 	init_program();
-	
+	start_fpga_program();
+
 	for (;;) {
 
 		start_timer(&t_loop_time);
 
 		if(fpga_connected){
 			if ((c = fpga_getchar_nb()) != -1) {
-				if(c == 'M'){ //New incoming message
+				if(c == SEPARATOR){ //New incoming message
 					start_timer(&t_no_connection_time);
-					m = receive_message();
-					if(m == NULL){
-						print_scroll("Invalid message, discarded.", YELLOW_BLACK);
-					}else{
+					if(m = receive_message()){
 						handle_message(m);
 						m = NULL;
+					}else{
+						print_scroll("Checksum mismatch, message discarded.", YELLOW_BLACK);
 					}
 				}
 			}

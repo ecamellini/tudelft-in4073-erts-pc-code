@@ -17,6 +17,8 @@
  * Communication setup
  *------------------------------------------------------------
  */
+#define START_FPGA_BYTE 's'
+
 int fd_fpga;
 bool fpga_connected = false;
 
@@ -51,12 +53,16 @@ void open_fpga(){
 		tcsetattr (fd_fpga, TCSANOW, &tty); // non-canonical
 
 		tcflush(fd_fpga, TCIOFLUSH); // flush I/O buffer
-
-		//Sending start byte
-		write(fd_fpga, "s\r", 2);
 	}
 }
 
+/*__Author: Eric Camellini__
+Sends the start byte to the fpga.
+The program must already be uploaded. */
+void start_fpga_program(){
+	write(fd_fpga, START_FPGA_BYTE, 1);
+	write(fd_fpga, "\r", 1);
+}
 
 /*__Author: Eric Camellini__
 Closes the RS232 fpga channel.*/
@@ -122,7 +128,7 @@ int fpga_getchar()
  Sends the message struct pointed by *m */
 void send_message(Message *m, int ack_enqueue){
 	if(fpga_connected){
-		write(fd_fpga, SEPARATOR, 1);
+		write(fd_fpga, &SEPARATOR, 1);
 		write(fd_fpga, &m->type, 1);
 		//write(fd_fpga, m->payload, payload_size[m->type]);
 		int i;
