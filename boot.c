@@ -8,11 +8,13 @@
 #include "communication.h"
 #include "gui.h"
 #include "logger.h"
+#include "status.h"
 
 /*__Author: Eric Camellini__
 This function calls all the operations
 that must be performed at program startup */
 void init_program(){
+  load_status();
   gui_init();
   init_logger();
 	open_fpga();
@@ -28,5 +30,6 @@ void end_program(){
 	close_fpga();
   close_joystick();
   exit_logger();
+  save_status();
 	exit(0);
 }

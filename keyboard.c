@@ -18,11 +18,6 @@ uint16_t roll_trim = 0;
 uint16_t pitch_trim = 0;
 uint16_t yaw_trim = 0;
 
-//Control parameters
-uint16_t p = 20;
-uint16_t p1 = 30;
-uint16_t p2 = 40;
-
 int mode = 0;
 
 
