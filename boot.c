@@ -11,6 +11,7 @@
 #include "gui.h"
 #include "logger.h"
 #include "status.h"
+#include "sender.h"
 
 #define INITIAL_DELAY 1 //Seconds
 
@@ -30,8 +31,10 @@ void init_program(){
 
 /*__Author: Eric Camellini__
 This function calls all the operations
-that must be performed at program exit */
+that must be performed at program exit, after setting the
+QR in safe mode. */
 void end_program(){
+  change_mode(0);
 	print_scroll("Program terminated, press a key to exit.", RED_BLACK);
 	gui_exit();
 	close_fpga();
