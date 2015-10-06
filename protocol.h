@@ -65,15 +65,15 @@ typedef struct {
   uint8_t ack_type;
 } PayloadAck;
 
-#define PAYLOAD_LOG_SENSORS_SIZE 16
+#define PAYLOAD_LOG_SENSORS_SIZE 28
 typedef struct {
   uint32_t timestamp;
-  int16_t s1;
-  int16_t s2;
-  int16_t s3;
-  int16_t s4;
-  int16_t s5;
-  int16_t s6;
+  int32_t s1;
+  int32_t s2;
+  int32_t s3;
+  int32_t s4;
+  int32_t s5;
+  int32_t s6;
 } PayloadLogSensors;
 
 #define PAYLOAD_TELEMETRY_SIZE 26
