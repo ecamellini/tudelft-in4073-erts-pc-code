@@ -36,15 +36,18 @@ This function calls all the operations
 that must be performed at program exit, after setting the
 QR in safe mode. */
 void end_program(){
-  change_mode(SAFE_MODE);
-  print_scroll("Terminating program...", RED_BLACK);
-  sleep(FINAL_DELAY);
-  change_mode(EXIT_MODE);
-	print_scroll("Program terminated, press a key to exit.", RED_BLACK);
-	gui_exit();
-	close_fpga();
-  close_joystick();
-  exit_logger();
-  save_status();
-	exit(0);
+  if(fpga_state == SAFE_MODE){
+    print_scroll("Terminating program...", RED_BLACK);
+    sleep(FINAL_DELAY);
+    change_mode(EXIT_MODE);
+  	print_scroll("Program terminated, press a key to exit.", RED_BLACK);
+  	gui_exit();
+  	close_fpga();
+    close_joystick();
+    exit_logger();
+    save_status();
+  	exit(0);
+  }else{
+    print_scroll("Go to safe mode before terminating the program.\n", RED_BLACK);
+  }
 }
