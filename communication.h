@@ -6,6 +6,9 @@
 #define USB "/dev/ttyUSB0"
 #define CONNECTION_TIMEOUT 2000 //ms
 
+#define ACK 1
+#define NO_ACK 0
+
 void	term_initio();
 void	term_exitio();
 void open_fpga();

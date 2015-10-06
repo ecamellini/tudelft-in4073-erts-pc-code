@@ -20,8 +20,6 @@
 
 #define ACK_TIMEOUT 100 //milliseconds
 
-#define DEBUG_SIZE 30
-
 extern int payload_size[MESSAGE_TYPES + 1];
 
 //Messages to send
@@ -33,6 +31,7 @@ typedef struct {
   unsigned char check;
 } Message;
 
+#define PAYLOAD_CONTROL_SIZE 5
 typedef struct {
   uint16_t lift;
   int8_t roll;
@@ -40,10 +39,12 @@ typedef struct {
   int8_t yaw;
 } PayloadControl;
 
+#define PAYLOAD_MODE_SIZE 1
 typedef struct {
   uint8_t mode;
 } PayloadMode;
 
+#define PAYLOAD_PARAM_SIZE 6
 typedef struct {
   uint16_t p;
   uint16_t p1;
@@ -51,14 +52,20 @@ typedef struct {
 } PayloadParam;
 
 //Messages to receive
+#define PAYLOAD_START_LOG_SIZE 0
+#define PAYLOAD_REQUEST_LOG_SIZE 0
+
+#define PAYLOAD_DEBUG_SIZE 30
 typedef struct {
-  char debug[DEBUG_SIZE];
+  char debug[PAYLOAD_DEBUG_SIZE];
 } PayloadDebug;
 
+#define PAYLOAD_ACK_SIZE 1
 typedef struct {
   uint8_t ack_type;
 } PayloadAck;
 
+#define PAYLOAD_LOG_SENSORS_SIZE 16
 typedef struct {
   uint32_t timestamp;
   int16_t s1;
@@ -69,7 +76,7 @@ typedef struct {
   int16_t s6;
 } PayloadLogSensors;
 
-
+#define PAYLOAD_TELEMETRY_SIZE 26
 typedef struct {
   unsigned int avg_loop_time;
   unsigned int max_loop_time;

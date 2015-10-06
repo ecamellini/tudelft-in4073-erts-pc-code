@@ -15,20 +15,8 @@
 * Control messages don't need to be acknowledged because they are periodic.
 *------------------------------------------------------------
 */
-Message* queue[MESSAGE_TYPES + 1] = { NULL };
 
-/*This array contains the slot assigned to each message type, it must be
-addressed using queue_slot[m-type] */
-int queue_slot[MESSAGE_TYPES + 1] =  {-1 /*nothing*/,
-																		  -1 /*control*/,
-																			 0 /*mode*/,
-																			 1 /*param*/,
-																			-1 /*debug*/,
-																			-1 /*telemetry ??? */,
-																			-1 /*ack*/,
-																			 2 /*start log*/,
-																		   3 /*request log*/,
-																		 	-1 /*log sensors*/};
+Message* queue[MESSAGE_TYPES + 1] = { NULL };
 
 
 /*__Author: Eric Camellini__

@@ -11,6 +11,18 @@
 #include "gui.h"
 #include "boot.h"
 
+#define JOYSTICK "/dev/input/js0"
+
+#define N_16 65536
+#define LIFT_CUT 5
+#define N_8 256
+
+#define A_LIFT 3
+#define A_ROLL 0
+#define A_PITCH 1
+#define A_YAW 2
+#define B_FIRE 0
+
 uint16_t lift = 0;
 int8_t roll = 0;
 int8_t pitch = 0;
@@ -21,8 +33,6 @@ bool joystick_neutral = false;
 
 int	axis[6];
 int	button[12];
-
-#define JOYSTICK "/dev/input/js0"
 
 struct js_event js;
 int fd_joy;
@@ -42,7 +52,7 @@ void joystick_init(){
 Maps the lift readings from the joystick
 to the correct value to send to the QR */
 uint16_t lift_pre_process(int axis_value){
-  return (-(axis_value/2 + 1) + 16384) >> 5;
+  return (-(axis_value/2 + 1) + N_16/4) >> LIFT_CUT;
   /*if(x < 8000)
     return 0.5*x;
   else
@@ -73,10 +83,10 @@ void handle_joystick(){
     } else {
 
       //print_joystick_readings();
-      lift = lift_pre_process(axis[3]);
-      roll = -axis[0]/256;
-      pitch = axis[1]/256;
-      yaw = axis[2]/256;
+      lift = lift_pre_process(axis[A_LIFT]);
+      roll = -axis[A_ROLL]/N_8;
+      pitch = axis[A_PITCH]/N_8;
+      yaw = axis[A_YAW]/N_8;
 
       if((lift != 0) || (yaw != 0) || (pitch != 0) || (roll != 0)){
         joystick_neutral = false;
@@ -84,7 +94,7 @@ void handle_joystick(){
         joystick_neutral =  true;
       }
 
-      if(button[0]){
+      if(button[B_FIRE]){
         end_program();
       }
     }

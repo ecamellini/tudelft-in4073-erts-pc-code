@@ -78,5 +78,9 @@ void handle_message(Message *m){
 		case MESSAGE_DEBUG:
 		  str = ((char *) m->payload);
 			print_scroll(str, CYAN_BLACK);
+
+		default:
+			print_scroll("Received message of type %d, handler undefined.", m->type);
+			break; 
 	}
 }

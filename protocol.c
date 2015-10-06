@@ -10,15 +10,15 @@
 /*
 Size of the payloads, must be addressed using payload_size[msg-type] */
 int payload_size[MESSAGE_TYPES + 1] = {0 /*nothing*/,
-																			 5 /*control*/,
-																			 1 /*mode*/,
-																			 6 /*param*/,
-																			 30 /*debug*/,
-																			 26 /*telemetry ??? */,
-																			 1 /*ack*/,
-																			 0 /*start log*/,
-																		   0 /*request log*/,
-																		 	 16 /*log sensors*/};
+																			 PAYLOAD_CONTROL_SIZE,
+																			 PAYLOAD_MODE_SIZE,
+																			 PAYLOAD_PARAM_SIZE,
+																			 PAYLOAD_DEBUG_SIZE,
+																			 PAYLOAD_TELEMETRY_SIZE,
+																			 PAYLOAD_ACK_SIZE,
+																			 PAYLOAD_START_LOG_SIZE,
+																		   PAYLOAD_REQUEST_LOG_SIZE,
+																		 	 PAYLOAD_LOG_SENSORS_SIZE};
 
 
 /*__Author: Eric Camellini__
