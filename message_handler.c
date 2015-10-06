@@ -80,7 +80,7 @@ void handle_message(Message *m){
 			print_scroll(str, CYAN_BLACK);
 
 		default:
-			print_scroll("Received message of type %d, handler undefined.", m->type);
-			break; 
+			//print_scroll("Received message of type %d, handler undefined.", m->type);
+			break;
 	}
 }
