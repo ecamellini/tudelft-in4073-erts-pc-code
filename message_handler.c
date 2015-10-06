@@ -12,9 +12,9 @@
 
 int avg_control_loop_time = 0;
 int max_control_loop_time = 0;
-uint16_t roll_response = 0;
-uint16_t pitch_response = 0;
-uint16_t yaw_response = 0;
+int16_t roll_response = 0;
+int16_t pitch_response = 0;
+int16_t yaw_response = 0;
 uint16_t ae1 = 0;
 uint16_t ae2 = 0;
 uint16_t ae3 = 0;
