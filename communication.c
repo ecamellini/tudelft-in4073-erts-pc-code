@@ -192,29 +192,21 @@ void *read_payload(int type){
 	switch (type) {
 
 		case MESSAGE_LOG_SENSORS:
-			payload[3] = fpga_getchar();
-			payload[2] = fpga_getchar();
-			payload[1] = fpga_getchar();
-			payload[0] = fpga_getchar();
-			for(i=4; i < size; i = i+2) { //WRITE IN BIG ENDIAN
-				payload[i+1] = fpga_getchar();
-				payload[i] = fpga_getchar();
+			for(i=0; i < size; i = i+4) { //WRITE IN BIG ENDIAN
+				payload[i + 3] = fpga_getchar();
+				payload[i + 2] = fpga_getchar();
+				payload[i + 1] = fpga_getchar();
+				payload[i + 0] = fpga_getchar();
 			}
 		break;
 
 		case MESSAGE_TELEMETRY:
-			payload[3] = fpga_getchar();
-			payload[2] = fpga_getchar();
-			payload[1] = fpga_getchar();
-			payload[0] = fpga_getchar();
-			payload[7] = fpga_getchar();
-			payload[6] = fpga_getchar();
-			payload[5] = fpga_getchar();
-			payload[4] = fpga_getchar();
-			payload[11] = fpga_getchar();
-			payload[10] = fpga_getchar();
-			payload[9] = fpga_getchar();
-			payload[8] = fpga_getchar();
+			for(i=0; i < 12; i = i+4) { //WRITE IN BIG ENDIAN
+				payload[i + 3] = fpga_getchar();
+				payload[i + 2] = fpga_getchar();
+				payload[i + 1] = fpga_getchar();
+				payload[i + 0] = fpga_getchar();
+			}
 			for(i=12; i < size; i = i+2) { //WRITE IN BIG ENDIAN
 				payload[i+1] = fpga_getchar();
 				payload[i] = fpga_getchar();
