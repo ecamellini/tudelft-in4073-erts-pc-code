@@ -40,8 +40,8 @@ void init_logger(){
 /*__Author: Eric Camellini__
 Function to convert a fixed point value with a certain precision into a
 floating point value. */
-void fixed_to_float(int fp, int precision){
-  return (float) (fp/(2^precision-1));
+float fixed_to_float(int fp, int precision){
+  return (float) (fp/((2^precision)-1));
 }
 
 /*__Author: Eric Camellini__

@@ -18,6 +18,9 @@ int n_scroll = 0;
 WINDOW *scroll_win;
 WINDOW *win_status;
 
+int win_x;
+int win_y;
+
 
 /*__Author: Eric Camellini__
 Initializes the GUI. */
@@ -33,7 +36,9 @@ void gui_init(){
   init_pair(YELLOW_BLACK, COLOR_YELLOW/*fg*/, COLOR_BLACK/*bg*/);
   init_pair(GREEN_BLACK, COLOR_GREEN/*fg*/, COLOR_BLACK/*bg*/);
   init_pair(CYAN_BLACK, COLOR_CYAN/*fg*/, COLOR_BLACK/*bg*/);
-  scroll_win = newwin(SCROLL_HEIGHT, SCROLL_WIDTH, SCROLL_Y, SCROLL_X);
+
+  getmaxyx(stdscr, win_y, win_x);
+  scroll_win = newwin(win_y, SCROLL_WIDTH, SCROLL_Y, SCROLL_X);
   win_status = newwin(STATUS_HEIGHT, STATUS_WIDTH, STATUS_Y, STATUS_X);
 }
 
@@ -66,7 +71,7 @@ Refreshes the scroll window, clears it if it is full. */
 void update_scroll(){
   wrefresh(scroll_win);
   n_scroll++;
-  if(n_scroll == SCROLL_HEIGHT){
+  if(n_scroll == (win_y - 1)){
     n_scroll = 0;
     wclear(scroll_win);
   }
