@@ -5,6 +5,7 @@
 
 #include <termios.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include <fcntl.h>
 #include <unistd.h>
 #include <stdbool.h>
@@ -12,6 +13,9 @@
 #include "protocol.h"
 #include "communication.h"
 #include "ack_queue.h"
+#include "gui.h"
+#include "main.h"
+#include "logger.h"
 
 /*------------------------------------------------------------
  * Communication setup
@@ -115,6 +119,7 @@ int fpga_getchar()
 			return -1;
 		}
 	}
+	log_incoming_byte(c);
 	return c;
 }
 
@@ -151,7 +156,7 @@ void send_payload(Message *m){
 				write(fd_fpga, &p[i], 1);
 			}
 			break;
-			
+
 		default:
 		  p = (unsigned char *) m->payload;
 		  for(i=0; i < payload_size[m->type]; i++) { //WRITE IN BIG ENDIAN
@@ -235,9 +240,11 @@ Message *receive_message(){
 	Message *m = malloc(sizeof(Message));
 	m->type = fpga_getchar();
 	m->payload = read_payload(m->type);
-	unsigned char checksum = fpga_getchar();
-	m->check = calculate_checksum(m);
+	unsigned char checksum = calculate_checksum(m);
+	m->check = fpga_getchar();
 	if(m->check != checksum){
+		print_scroll("Checksum %d, %d", YELLOW_BLACK, m->check, checksum);
+		dump_msg(m);
 		return NULL; //Checksum mismatch
 	}else{
 		return m;
