@@ -15,6 +15,7 @@
 #include "ack_queue.h"
 #include "gui.h"
 #include "main.h"
+#include "logger.h"
 
 /*------------------------------------------------------------
  * Communication setup
@@ -118,7 +119,7 @@ int fpga_getchar()
 			return -1;
 		}
 	}
-	fprintf(hexfile, "%02x:", c);
+	log_incoming_byte(c);
 	return c;
 }
 
@@ -155,7 +156,7 @@ void send_payload(Message *m){
 				write(fd_fpga, &p[i], 1);
 			}
 			break;
-			
+
 		default:
 		  p = (unsigned char *) m->payload;
 		  for(i=0; i < payload_size[m->type]; i++) { //WRITE IN BIG ENDIAN
