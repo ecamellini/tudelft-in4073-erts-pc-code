@@ -58,6 +58,9 @@ void log_console_line(char *str){
   fprintf(log_console, "%s\n",str);
 }
 
+
+/*__Author: Eric Camellini__
+Writes a byte represented as an Hex value into the hex log file.*/
 void log_incoming_byte(unsigned char c){
   fprintf(log_hex, "%02X ", c);
   bytes++;
@@ -66,6 +69,7 @@ void log_incoming_byte(unsigned char c){
     fprintf(log_hex, "\r\n");
   }
 }
+
 
 /*__Author: Eric Camellini__
 Closes the log files. */

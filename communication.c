@@ -5,7 +5,6 @@
 
 #include <termios.h>
 #include <stdlib.h>
-#include <stdio.h>
 #include <fcntl.h>
 #include <unistd.h>
 #include <stdbool.h>
@@ -14,7 +13,6 @@
 #include "communication.h"
 #include "ack_queue.h"
 #include "gui.h"
-#include "main.h"
 #include "logger.h"
 
 /*------------------------------------------------------------
@@ -240,11 +238,11 @@ Message *receive_message(){
 	Message *m = malloc(sizeof(Message));
 	m->type = fpga_getchar();
 	m->payload = read_payload(m->type);
-	unsigned char checksum = calculate_checksum(m);
-	m->check = fpga_getchar();
+	unsigned char checksum = fpga_getchar();
+  m->check = calculate_checksum(m);
 	if(m->check != checksum){
-		print_scroll("Checksum %d, %d", YELLOW_BLACK, m->check, checksum);
-		dump_msg(m);
+		//print_scroll("Checksum %d, %d", YELLOW_BLACK, m->check, checksum);
+		//dump_msg(m);
 		return NULL; //Checksum mismatch
 	}else{
 		return m;
