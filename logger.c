@@ -69,11 +69,11 @@ void log_console_line(char *str){
 Writes a byte represented as an Hex value into the hex log file.*/
 void log_incoming_byte(unsigned char c){
   fprintf(log_hex, "%02X ", c);
-  bytes++;
+  /*bytes++;
   if(bytes == BYTES_PER_LINE){
     bytes = 0;
     fprintf(log_hex, "\r\n");
-  }
+  }*/
 }
 
 
