@@ -16,6 +16,8 @@ It is sufficient to include this file in order to access or modify them. */
 #define MIN_COMMAND -128
 #define MAX_LIFT 1023
 #define MIN_LIFT 0
+#define MAX_PARAM 65535
+#define MIN_PARAM 0
 
 extern uint16_t tot_lift;
 extern int8_t tot_roll;
@@ -67,4 +69,10 @@ extern uint16_t ae4;
 
 void load_status();
 void save_status();
+int8_t trim_up(int8_t trim);
+int8_t trim_down(int8_t trim);
+void lift_trim_up();
+void lift_trim_down();
+uint16_t param_up(uint16_t par);
+uint16_t param_down(uint16_t par);
 #endif

@@ -18,9 +18,6 @@
 #define ARROW_RIGHT 'C'
 #define ARROW_LEFT 'D'
 
-#define KB_CHANGE_COMMAND 1 //How much the offset changes each keyboard hit for commands
-#define KB_CHANGE_PARAMS 1 //How much the offset changes each keyboard hit for parameter settings
-
 uint16_t lift_trim = 0;
 int8_t roll_trim = 0;
 int8_t pitch_trim = 0;
@@ -45,41 +42,25 @@ void handle_keyboard_input(int ch){
       //ARROWS
       case ARROW_UP:
         //Arrow up
-        if(pitch_trim >= MIN_COMMAND + KB_CHANGE_COMMAND){
-          pitch_trim -= KB_CHANGE_COMMAND;
-        } else {
-          pitch_trim = MIN_COMMAND;
-        }
+        pitch_trim = trim_down(pitch_trim);
         send_commands();
         break;
 
       case ARROW_DOWN:
         //Arrow down
-        if(pitch_trim <= MAX_COMMAND - KB_CHANGE_COMMAND){
-          pitch_trim += KB_CHANGE_COMMAND;
-        } else {
-          pitch_trim = MAX_COMMAND;
-        }
+        pitch_trim = trim_up(pitch_trim);
         send_commands();
         break;
 
       case ARROW_RIGHT:
         //Arrow right
-        if(roll_trim >= MIN_COMMAND + KB_CHANGE_COMMAND){
-          roll_trim -= KB_CHANGE_COMMAND;
-        } else {
-          roll_trim = MIN_COMMAND;
-        }
+        roll_trim = trim_down(roll_trim);
         send_commands();
         break;
 
       case ARROW_LEFT:
         //Arrow left
-        if(roll_trim <= MAX_COMMAND - KB_CHANGE_COMMAND){
-          roll_trim += KB_CHANGE_COMMAND;
-        } else {
-          roll_trim = MAX_COMMAND;
-        }
+        roll_trim =  trim_up(roll_trim);
         send_commands();
         break;
     }
@@ -121,69 +102,53 @@ void handle_keyboard_input(int ch){
 
     //LIFT, YAW
     case 'a':
-      if(lift_trim <= MAX_LIFT - KB_CHANGE_COMMAND){
-        lift_trim += KB_CHANGE_COMMAND;
-      } else {
-        lift_trim = MAX_LIFT;
-      }
+      lift_trim_up();
       send_commands();
       break;
 
     case 'z':
-      if(lift_trim >= MIN_LIFT + KB_CHANGE_COMMAND){
-        lift_trim -= KB_CHANGE_COMMAND;
-      } else {
-        lift_trim = MIN_LIFT;
-      }
+      lift_trim_down();
       send_commands();
       break;
 
     case 'q':
-      if(yaw_trim >= MIN_COMMAND + KB_CHANGE_COMMAND){
-        yaw_trim -= KB_CHANGE_COMMAND;
-      } else {
-        yaw_trim = MIN_COMMAND;
-      }
+      yaw_trim = trim_down(yaw_trim);
       send_commands();
       break;
 
     case 'w':
-      if(yaw_trim <= MAX_COMMAND - KB_CHANGE_COMMAND){
-        yaw_trim += KB_CHANGE_COMMAND;
-      } else {
-        yaw_trim = MAX_COMMAND;
-      }
+      yaw_trim = trim_up(yaw_trim);
       send_commands();
       break;
 
       //CONTROL PARAMS
     case 'u':
-      p += KB_CHANGE_PARAMS;
+      p = param_up(p);
       send_params();
       break;
 
     case 'j':
-      p -= KB_CHANGE_PARAMS;
+      p = param_down(p);
       send_params();
       break;
 
     case 'i':
-      p1 += KB_CHANGE_PARAMS;
+      p1 = param_up(p1);
       send_params();
       break;
 
     case 'k':
-      p1 -= KB_CHANGE_PARAMS;
+      p1 = param_down(p1);
       send_params();
       break;
 
     case 'o':
-      p2 += KB_CHANGE_PARAMS;
+      p2 = param_up(p2);
       send_params();
       break;
-      
+
     case 'l':
-      p2 -= KB_CHANGE_PARAMS;
+      p2 = param_down(p2);
       send_params();
       break;
 

@@ -9,7 +9,7 @@
 #define SCROLL_X 1
 #define SCROLL_Y 1
 #define SCROLL_WIDTH 50
-#define SCROLL_HEIGHT 20
+//#define SCROLL_HEIGHT 20
 
 #define RED_BLACK 1
 #define YELLOW_BLACK 2

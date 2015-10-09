@@ -37,6 +37,12 @@ void init_logger(){
   }
 }
 
+/*__Author: Eric Camellini__
+Function to convert a fixed point value with a certain precision into a
+floating point value. */
+float fixed_to_float(int fp, int precision){
+  return (float) (fp/((2^precision)-1));
+}
 
 /*__Author: Eric Camellini__
 Writes a sensor log line in the respective log file. */
@@ -58,6 +64,9 @@ void log_console_line(char *str){
   fprintf(log_console, "%s\n",str);
 }
 
+
+/*__Author: Eric Camellini__
+Writes a byte represented as an Hex value into the hex log file.*/
 void log_incoming_byte(unsigned char c){
   fprintf(log_hex, "%02X ", c);
   bytes++;
@@ -66,6 +75,7 @@ void log_incoming_byte(unsigned char c){
     fprintf(log_hex, "\r\n");
   }
 }
+
 
 /*__Author: Eric Camellini__
 Closes the log files. */

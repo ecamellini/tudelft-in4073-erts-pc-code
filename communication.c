@@ -5,7 +5,6 @@
 
 #include <termios.h>
 #include <stdlib.h>
-#include <stdio.h>
 #include <fcntl.h>
 #include <unistd.h>
 #include <stdbool.h>
@@ -14,7 +13,6 @@
 #include "communication.h"
 #include "ack_queue.h"
 #include "gui.h"
-#include "main.h"
 #include "logger.h"
 
 /*------------------------------------------------------------
@@ -192,29 +190,21 @@ void *read_payload(int type){
 	switch (type) {
 
 		case MESSAGE_LOG_SENSORS:
-			payload[3] = fpga_getchar();
-			payload[2] = fpga_getchar();
-			payload[1] = fpga_getchar();
-			payload[0] = fpga_getchar();
-			for(i=4; i < size; i = i+2) { //WRITE IN BIG ENDIAN
-				payload[i+1] = fpga_getchar();
-				payload[i] = fpga_getchar();
+			for(i=0; i < size; i = i+4) { //WRITE IN BIG ENDIAN
+				payload[i + 3] = fpga_getchar();
+				payload[i + 2] = fpga_getchar();
+				payload[i + 1] = fpga_getchar();
+				payload[i + 0] = fpga_getchar();
 			}
 		break;
 
 		case MESSAGE_TELEMETRY:
-			payload[3] = fpga_getchar();
-			payload[2] = fpga_getchar();
-			payload[1] = fpga_getchar();
-			payload[0] = fpga_getchar();
-			payload[7] = fpga_getchar();
-			payload[6] = fpga_getchar();
-			payload[5] = fpga_getchar();
-			payload[4] = fpga_getchar();
-			payload[11] = fpga_getchar();
-			payload[10] = fpga_getchar();
-			payload[9] = fpga_getchar();
-			payload[8] = fpga_getchar();
+			for(i=0; i < 12; i = i+4) { //WRITE IN BIG ENDIAN
+				payload[i + 3] = fpga_getchar();
+				payload[i + 2] = fpga_getchar();
+				payload[i + 1] = fpga_getchar();
+				payload[i + 0] = fpga_getchar();
+			}
 			for(i=12; i < size; i = i+2) { //WRITE IN BIG ENDIAN
 				payload[i+1] = fpga_getchar();
 				payload[i] = fpga_getchar();
@@ -238,8 +228,8 @@ Message *receive_message(){
 	Message *m = malloc(sizeof(Message));
 	m->type = fpga_getchar();
 	m->payload = read_payload(m->type);
-	unsigned char checksum = calculate_checksum(m);
-	m->check = fpga_getchar();
+	unsigned char checksum = fpga_getchar();
+  m->check = calculate_checksum(m);
 	if(m->check != checksum){
 		print_scroll("Checksum %d, %d", YELLOW_BLACK, m->check, checksum);
 		fprintf(log_hex, " <- %02x != %02x",  m->check, checksum);

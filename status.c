@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include "status.h"
 #include "gui.h"
+#include "keyboard.h"
 
 #define STATUS_FILE_PATH "saved_status.csv"
 #define SAVED_VALUES 3 /*p p1 p2*/
@@ -53,4 +54,74 @@ void save_status(){
     fprintf(status_file, "%d\n%d\n%d\n", p, p1, p2);
   }
   fclose(status_file);
+}
+
+
+/*__Author: Eric Camellini__
+Increment the trim variable checking its boundaries. */
+int8_t trim_up(int8_t trim){
+  if(trim <= MAX_COMMAND - KB_CHANGE_COMMAND){
+    trim += KB_CHANGE_COMMAND;
+  } else {
+    trim = MAX_COMMAND;
+  }
+  return trim;
+}
+
+
+/*__Author: Eric Camellini__
+Decrement the trim variable checking its boundaries. */
+int8_t trim_down(int8_t trim){
+  if(trim >= MIN_COMMAND + KB_CHANGE_COMMAND){
+    trim -= KB_CHANGE_COMMAND;
+  } else {
+    trim = MIN_COMMAND;
+  }
+  return trim;
+}
+
+
+/*__Author: Eric Camellini__
+Increment the lift trim variable checking its boundaries. */
+void lift_trim_up(){
+  if(lift_trim <= MAX_LIFT - KB_CHANGE_COMMAND){
+    lift_trim += KB_CHANGE_COMMAND;
+  } else {
+    lift_trim = MAX_LIFT;
+  }
+}
+
+
+/*__Author: Eric Camellini__
+Increment the lift trim variable checking its boundaries. */
+void lift_trim_down(){
+  if(lift_trim >= MIN_LIFT + KB_CHANGE_COMMAND){
+    lift_trim -= KB_CHANGE_COMMAND;
+  } else {
+    lift_trim = MIN_LIFT;
+  }
+}
+
+
+/*__Author: Eric Camellini__
+Increment the control param variable par checking its boundaries. */
+uint16_t param_up(uint16_t par){
+  if(par <= MAX_PARAM - KB_CHANGE_PARAMS){
+    par += KB_CHANGE_PARAMS;
+  } else {
+    par = MAX_PARAM;
+  }
+  return par;
+}
+
+
+/*__Author: Eric Camellini__
+Decrement the control param variable par checking its boundaries. */
+uint16_t param_down(uint16_t par){
+  if(par >= MIN_PARAM + KB_CHANGE_PARAMS){
+    par -= KB_CHANGE_PARAMS;
+  } else {
+    par = MIN_PARAM;
+  }
+  return par;
 }
