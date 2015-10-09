@@ -234,7 +234,8 @@ Message *receive_message(){
   m->check = calculate_checksum(m);
 	if(m->check != checksum){
 		//print_scroll("Checksum %d, %d", YELLOW_BLACK, m->check, checksum);
-		//dump_msg(m);
+		dump_msg(m);
+		print_scroll("RECEIVED_CHECKSUM: %02X", GREEN_BLACK, checksum);
 		return NULL; //Checksum mismatch
 	}else{
 		return m;
