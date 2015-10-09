@@ -242,7 +242,7 @@ Message *receive_message(){
 	m->check = fpga_getchar();
 	if(m->check != checksum){
 		print_scroll("Checksum %d, %d", YELLOW_BLACK, m->check, checksum);
-		fprintf(hexfile, " <- %02x != %02x",  m->check, checksum);
+		fprintf(log_hex, " <- %02x != %02x",  m->check, checksum);
 		//dump_msg(m);
 		return NULL; //Checksum mismatch
 	}else{

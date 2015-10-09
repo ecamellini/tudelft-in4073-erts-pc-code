@@ -17,6 +17,7 @@
 #include "boot.h"
 #include "timer.h"
 #include "main.h"
+#include "logger.h"
 
 
 /*__Author: Eric Camellini__
@@ -42,9 +43,9 @@ int main(int argc, char** argv){
 			if (fpga_getchar_nb(&c)) {
 				//log the hex message, newline for new message
 				if(c == SEPARATOR){
-					fprintf(hexfile, "\n");
+					fprintf(log_hex, "\n");
 				}
-				fprintf(hexfile, "%02x:",c);
+				fprintf(log_hex, "%02x:",c);
 
 				if(c == SEPARATOR){ //New incoming message
 					start_timer(&t_no_connection_time);
