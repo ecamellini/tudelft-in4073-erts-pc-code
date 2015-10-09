@@ -12,9 +12,9 @@
 
 int avg_control_loop_time = 0;
 int max_control_loop_time = 0;
-uint16_t roll_response = 0;
-uint16_t pitch_response = 0;
-uint16_t yaw_response = 0;
+int16_t roll_response = 0;
+int16_t pitch_response = 0;
+int16_t yaw_response = 0;
 uint16_t ae1 = 0;
 uint16_t ae2 = 0;
 uint16_t ae3 = 0;
@@ -78,5 +78,9 @@ void handle_message(Message *m){
 		case MESSAGE_DEBUG:
 		  str = ((char *) m->payload);
 			print_scroll(str, CYAN_BLACK);
+
+		default:
+			//print_scroll("Received message of type %d, handler undefined.", m->type);
+			break;
 	}
 }

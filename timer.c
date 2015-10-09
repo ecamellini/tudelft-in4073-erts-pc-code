@@ -79,7 +79,7 @@ void update_response_time(struct timeval *s){
 	avg_system_response = (int) sum/N_MEASUREMENTS + COMMUNICATION_TIME*1000 + avg_control_loop_time + (COMMAND_PERIOD * 1000)/2;
 
   current_measurement++;
-	if(current_measurement == 63){
+	if(current_measurement == N_MEASUREMENTS - 1){
 		current_measurement = 0;
 	}
 }

@@ -20,7 +20,7 @@ void send_params(){
 	PayloadParam *payload = new_payload_param(p, p1, p2);
 	Message *m = new_message(MESSAGE_PARAM, payload);
 	//dump_msg(m);
-	send_message(m, 1); //Ack
+	send_message(m, ACK);
 }
 
 
@@ -31,7 +31,7 @@ void change_mode(uint8_t md){
 	PayloadMode *payload = new_payload_mode(md);
 	Message *m = new_message(MESSAGE_MODE, payload);
 	//dump_msg(m);
-	send_message(m, 1); //Ack
+	send_message(m, ACK);
 }
 
 
@@ -48,14 +48,11 @@ void send_commands(){
 	tot_pitch = i;
 	((yaw + yaw_trim > MAX_COMMAND) ? i = MAX_COMMAND : ((yaw + yaw_trim < MIN_COMMAND) ? i = MIN_COMMAND : (i = yaw + yaw_trim)));
 	tot_yaw = i;
-	/*
-	int8_t b = roll + roll_trim;
-	int8_t c = pitch + pitch_trim;
-	int8_t d = yaw + yaw_trim;*/
+
 	PayloadControl *payload = new_payload_control(tot_lift, roll + roll_trim, pitch + pitch_trim, yaw + yaw_trim);
 	Message *m = new_message(MESSAGE_CONTROL, payload);
 	//dump_msg(m);
-	send_message(m, 0); //No ack
+	send_message(m, NO_ACK); //Periodic
 }
 
 
@@ -64,7 +61,7 @@ Sends a message to ask the fpga to start logging. */
 void start_logging(){
 	Message *m = new_message(MESSAGE_START_LOG, NULL);
 	print_scroll("Sending LOG START message.", GREEN_BLACK);
-	send_message(m, 1);
+	send_message(m, ACK);
 }
 
 
@@ -73,5 +70,5 @@ Sends a message to request the log download action. */
 void log_request(){
 	Message *m = new_message(MESSAGE_REQUEST_LOG, NULL);
 	print_scroll("Sending LOG REQUEST message.", GREEN_BLACK);
-	send_message(m, 1);
+	send_message(m, ACK);
 }
