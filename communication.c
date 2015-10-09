@@ -82,19 +82,16 @@ void close_fpga(){
 
 /*__Taken from the terminal example code__
 Reads a byte sent by the fpga over the RS232 channel in a non blocking way.*/
-int	fpga_getchar_nb()
+int	fpga_getchar_nb(unsigned char *c)
 {
 	int 		result;
-	unsigned char 	c;
-	result = read(fd_fpga, &c, 1);
+	result = read(fd_fpga, c, 1);
 
-	if (result == 0){
-		return -1;
-	}else{
-		if(result != 1){
-			exit(0);
-		}
-		return (int) c;
+	if(result == -1){
+		exit(0);
+	}
+	else{
+		return result;
 	}
 }
 
@@ -109,8 +106,8 @@ double blocking_time;
 int fpga_getchar()
 {
 	gettimeofday(&t_start, NULL);
-	int 	c;
-	while ((c = fpga_getchar_nb()) == -1){
+	unsigned char c;
+	while (!fpga_getchar_nb(&c)){
 		gettimeofday(&current, NULL);
 		blocking_time = (current.tv_sec - t_start.tv_sec) * 1000.0;
 		blocking_time += (current.tv_usec - t_start.tv_usec) / 1000.0;
@@ -169,8 +166,9 @@ void send_payload(Message *m){
 /*__Author: Eric Camellini__
  Sends the message struct pointed by *m */
 void send_message(Message *m, int ack_enqueue){
+	unsigned char sep = SEPARATOR;
 	if(fpga_connected){
-		write(fd_fpga, &SEPARATOR, 1);
+		write(fd_fpga, &sep, 1);
 		write(fd_fpga, &m->type, 1);
 		send_payload(m);
 		write(fd_fpga, &m->check, 1);
@@ -243,7 +241,8 @@ Message *receive_message(){
 	m->check = fpga_getchar();
 	if(m->check != checksum){
 		print_scroll("Checksum %d, %d", YELLOW_BLACK, m->check, checksum);
-		dump_msg(m);
+		fprintf(hexfile, " <- %02x != %02x",  m->check, checksum);
+		//dump_msg(m);
 		return NULL; //Checksum mismatch
 	}else{
 		return m;
