@@ -18,7 +18,6 @@
 #include "timer.h"
 #include "main.h"
 
-FILE * hexfile;
 
 /*__Author: Eric Camellini__
 Main scheduler, runs the mainloop and calls the timed actions. */
@@ -34,7 +33,6 @@ int main(int argc, char** argv){
 	start_timer(&t_no_connection_time);
 
 	init_program();
-	hexfile = fopen("logs/hex_log.txt","w");
 
 	for (;;) {
 

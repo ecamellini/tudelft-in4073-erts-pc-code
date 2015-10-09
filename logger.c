@@ -2,7 +2,7 @@
  * AUTHOR: Eric Camellini
  *------------------------------------------------------------
  */
- 
+
 #include <stdio.h>
 #include <sys/stat.h>
 #include "protocol.h"
@@ -10,10 +10,14 @@
 
 #define LOG_SENSORS_PATH "logs/log_sensors.csv"
 #define LOG_CONSOLE_PATH "logs/log_console.txt"
+#define LOG_HEX_PATH "logs/log_hex.txt"
 
 FILE *log_sensors;
 FILE *log_console;
+FILE *log_hex;
 
+int bytes = 0;
+#define BYTES_PER_LINE 30
 
 /*__Author: Eric Camellini__
 Initializes the log files. */
@@ -26,6 +30,10 @@ void init_logger(){
   log_console = fopen(LOG_CONSOLE_PATH,"w+");
   if(log_console == NULL){
     print_scroll("Error opening console log file.", YELLOW_BLACK);
+  }
+  log_hex = fopen(LOG_HEX_PATH,"w+");
+  if(log_hex == NULL){
+    print_scroll("Error opening hex log file.", YELLOW_BLACK);
   }
 }
 
@@ -50,10 +58,19 @@ void log_console_line(char *str){
   fprintf(log_console, "%s\n",str);
 }
 
+void log_incoming_byte(unsigned char c){
+  fprintf(log_hex, "%02X ", c);
+  bytes++;
+  if(bytes == BYTES_PER_LINE){
+    bytes = 0;
+    fprintf(log_hex, "\r\n");
+  }
+}
 
 /*__Author: Eric Camellini__
 Closes the log files. */
 void exit_logger(){
   fclose(log_sensors);
   fclose(log_console);
+  fclose(log_hex);
 }
