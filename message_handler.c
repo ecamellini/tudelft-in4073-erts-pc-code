@@ -9,6 +9,7 @@
 #include "logger.h"
 #include "gui.h"
 #include "status.h"
+#include "main.h"
 
 int avg_control_loop_time = 0;
 int max_control_loop_time = 0;
@@ -79,9 +80,11 @@ void handle_message(Message *m){
 			log_telemetry_line((PayloadLogTelemetry *) m->payload);
 
 		case MESSAGE_DEBUG:
-		  str = ((char *) m->payload);
-			print_scroll(str, CYAN_BLACK);
-
+			if(DEBUG){
+		  	str = ((char *) m->payload);
+				print_scroll(str, CYAN_BLACK);
+			}
+			
 		default:
 			//print_scroll("Received message of type %d, handler undefined.", m->type);
 			break;

@@ -18,8 +18,7 @@ FILE *log_console;
 FILE *log_hex;
 FILE *log_telemetry;
 
-int bytes = 0;
-#define BYTES_PER_LINE 30
+int log_sensors_index = 0;
 
 int log_telemetry_index = 0;
 
@@ -56,7 +55,7 @@ float fixed_to_float(int fp, int precision){
 /*__Author: Eric Camellini__
 Writes a sensor log line in the respective log file. */
 void log_sensors_line(PayloadLogSensors *p){
-  //print_scroll("Printing sensors log line.", GREEN_BLACK);
+  print_scroll("Printing sensors log line number %d.", GREEN_BLACK, log_sensors_index);
   fprintf(log_sensors, "%d,", p->timestamp);
   fprintf(log_sensors, "%d,", p->s1);
   fprintf(log_sensors, "%d,", p->s2);
@@ -64,6 +63,7 @@ void log_sensors_line(PayloadLogSensors *p){
   fprintf(log_sensors, "%d,", p->s4);
   fprintf(log_sensors, "%d,", p->s5);
   fprintf(log_sensors, "%d\n", p->s6);
+  log_sensors_index++;
 }
 
 
@@ -95,11 +95,6 @@ void log_console_line(char *str){
 Writes a byte represented as an Hex value into the hex log file.*/
 void log_incoming_byte(unsigned char c){
   fprintf(log_hex, "%02X ", c);
-  bytes++;
-  if(bytes == BYTES_PER_LINE){
-    bytes = 0;
-    fprintf(log_hex, "\r\n");
-  }
 }
 
 

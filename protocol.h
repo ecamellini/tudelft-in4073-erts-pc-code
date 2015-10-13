@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-#define SEPARATOR "M"
+#define SEPARATOR 'M'
 
 #define MESSAGE_TYPES 10
 
