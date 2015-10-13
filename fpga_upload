@@ -22,5 +22,5 @@ pwd
 #make
 
 #make upload
-echo "Uploading QR firmware..."
-x32-upload main.ce -c /dev/ttyUSB0
+echo "Uploading and starting QR firmware..."
+x32-upload main.ce -c /dev/ttyUSB0 -e

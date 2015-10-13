@@ -17,8 +17,10 @@
 
 #define INITIAL_DELAY 1 //Seconds
 #define FINAL_DELAY 1 //Seconds
+#define EXIT_SENDS 3
+#define EXIT_RESEND_DELAY 0.1
 
-#define UPLOAD_SUCCESS_STRING "\b\b\b\bDone!\n"
+#define UPLOAD_SUCCESS_STRING "Done!"
 #define UPLOAD_SCRIPT "./fpga_upload 2>&1" //Script, with stderr redir to stdout
 
 
@@ -38,7 +40,7 @@ bool fpga_upload(){
 
   while (fgets(line, sizeof(line), fp) != NULL) {
     printf("%s", line);
-    if(strcmp(line, UPLOAD_SUCCESS_STRING) == 0){
+    if(strstr(line, UPLOAD_SUCCESS_STRING) != NULL){ //Contains
       success = true;
     }
   }
@@ -58,23 +60,26 @@ void init_program(){
   open_fpga();
   if(fpga_connected){
     if(!fpga_upload()){
-      fprintf(stderr, "Failed to upload the qr firmware: program terminated.\n");
+      printf("Failed to upload the qr firmware: program terminated.\n");
       exit(0);
     }
   }else{
-    fprintf(stderr, "Fpga non connected, running in test mode.\n");
+    printf("Fpga non connected, running in test mode.\n");
   }
+  printf("QR program started.\n");
   //Open joystick communication, check neutral position
   joystick_init();
-  handle_joystick();
-  if(!joystick_neutral){
-    fprintf(stderr, "Joystick position must be neutral at program startup: program terminated.\n");
-    exit(0);
+  if(joystick_connected){
+    handle_joystick();
+    if(!joystick_neutral){
+      printf("Joystick position must be neutral at program startup: program terminated.\n");
+      exit(0);
+    }
   }
   load_status(); //Restore saved control parameters
   init_logger();
-  start_fpga_program();
-  fprintf(stderr, "Starting application...\n");
+  //start_fpga_program();
+  printf("Starting application...\n");
   sleep(INITIAL_DELAY);
   gui_init();
 }
@@ -85,13 +90,12 @@ that must be performed at program exit, after setting the
 QR in safe mode. */
 void end_program(){
   if(fpga_state == SAFE_MODE){
-    print_scroll("Terminating program...", RED_BLACK);
-    change_mode(EXIT_MODE);
-    sleep(0.1);
-    change_mode(EXIT_MODE);
-    sleep(0.1);
-    change_mode(EXIT_MODE);
-    sleep(0.1);
+    print_scroll("Terminating QR program...", RED_BLACK);
+    int i;
+    for(i = 0; i < EXIT_SENDS; i++){
+      change_mode(EXIT_MODE);
+      sleep(EXIT_RESEND_DELAY);
+    }
     sleep(FINAL_DELAY);
   	print_scroll("Program terminated, press a key to exit.", RED_BLACK);
   	gui_exit();
