@@ -16,9 +16,6 @@ FILE *log_sensors;
 FILE *log_console;
 FILE *log_hex;
 
-int bytes = 0;
-#define BYTES_PER_LINE 30
-
 /*__Author: Eric Camellini__
 Initializes the log files. */
 void init_logger(){
@@ -69,13 +66,11 @@ void log_console_line(char *str){
 Writes a byte represented as an Hex value into the hex log file.*/
 void log_incoming_byte(unsigned char c){
   fprintf(log_hex, "%02X ", c);
-  bytes++;
-  if(bytes == BYTES_PER_LINE){
-    bytes = 0;
-    fprintf(log_hex, "\r\n");
-  }
 }
 
+void loghex_newl() {
+	fprintf(log_hex, "\n");
+}
 
 /*__Author: Eric Camellini__
 Closes the log files. */

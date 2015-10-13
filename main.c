@@ -43,9 +43,9 @@ int main(int argc, char** argv){
 			if (fpga_getchar_nb(&c)) {
 				//log the hex message, newline for new message
 				if(c == SEPARATOR){
-					fprintf(log_hex, "\n");
+					loghex_newl();
 				}
-				fprintf(log_hex, "%02x:",c);
+				log_incoming_byte(c);
 
 				if(c == SEPARATOR){ //New incoming message
 					start_timer(&t_no_connection_time);
