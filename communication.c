@@ -83,7 +83,7 @@ void close_fpga(){
 Reads a byte sent by the fpga over the RS232 channel in a non blocking way.*/
 int	fpga_getchar_nb(unsigned char *c)
 {
-	int 		result;
+	int result;
 	result = read(fd_fpga, c, 1);
 
 	if(result == -1){
@@ -106,7 +106,7 @@ int fpga_getchar()
 {
 	gettimeofday(&t_start, NULL);
 	unsigned char c;
-	while (!fpga_getchar_nb(&c)){
+	while (fpga_getchar_nb(&c) <= 0){
 		gettimeofday(&current, NULL);
 		blocking_time = (current.tv_sec - t_start.tv_sec) * 1000.0;
 		blocking_time += (current.tv_usec - t_start.tv_usec) / 1000.0;
