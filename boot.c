@@ -54,6 +54,7 @@ bool fpga_upload(){
 This function calls all the operations
 that must be performed at program startup */
 void init_program(){
+  //Fpga: open communication, firmware upload
   open_fpga();
   if(fpga_connected){
     if(!fpga_upload()){
@@ -63,9 +64,15 @@ void init_program(){
   }else{
     fprintf(stderr, "Fpga non connected, running in test mode.\n");
   }
-  load_status();
-  init_logger();
+  //Open joystick communication, check neutral position
   joystick_init();
+  handle_joystick();
+  if(!joystick_neutral){
+    fprintf(stderr, "Joystick position must be neutral at program startup: program terminated.\n");
+    exit(0);
+  }
+  load_status(); //Restore saved control parameters
+  init_logger();
   start_fpga_program();
   fprintf(stderr, "Starting application...\n");
   sleep(INITIAL_DELAY);
