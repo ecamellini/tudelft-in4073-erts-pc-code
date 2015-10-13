@@ -1,0 +1,26 @@
+#!/bin/bash
+
+# only works when this file is in {project root}/ufo/pc
+# sets up the compiler source files, compiles the source and uploads the code
+
+cd ../fpga
+./switch-to-qr
+
+echo "Setting up x32 tools..."
+
+DIR=$(pwd -L)
+
+cd ../../in4073_xufo
+pwd
+source setup_in4073
+
+cd "$DIR"
+pwd
+
+#make clean
+
+#make
+
+#make upload
+echo "Uploading QR firmware..."
+x32-upload main.ce -c /dev/ttyUSB0

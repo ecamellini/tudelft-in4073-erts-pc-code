@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <stdio.h>
+#include <string.h>
 #include "joystick_handler.h"
 #include "communication.h"
 #include "gui.h"
@@ -17,16 +18,56 @@
 #define INITIAL_DELAY 1 //Seconds
 #define FINAL_DELAY 1 //Seconds
 
+#define UPLOAD_SUCCESS_STRING "\b\b\b\bDone!\n"
+#define UPLOAD_SCRIPT "./fpga_upload"
+
+
+/*__Author: Eric Camellini__
+Function that calls the script to upload the fpga proram and checks
+if the operation was successful.*/
+bool fpga_upload(){
+  FILE *fp;
+  char line[256];
+  bool success = false;
+
+  fp = popen(UPLOAD_SCRIPT, "r");
+  if (fp == NULL) {
+    printf("Failed to run the fpga_upload script.\n" );
+    exit(1);
+  }
+
+  while (fgets(line, sizeof(line)-1, fp) != NULL) {
+    printf("%s", line);
+    if(strcmp(line, UPLOAD_SUCCESS_STRING) == 0){
+      success = true;
+    }
+  }
+
+  /* close */
+  pclose(fp);
+
+  return success;
+}
+
+
 /*__Author: Eric Camellini__
 This function calls all the operations
 that must be performed at program startup */
 void init_program(){
+  open_fpga();
+  if(fpga_connected){
+    if(!fpga_upload()){
+      fprintf(stderr, "Failed to upload the qr firmware: program terminated.\n");
+      exit(0);
+    }
+  }else{
+    fprintf(stderr, "Fpga non connected, running in test mode.\n");
+  }
   load_status();
   init_logger();
-	open_fpga();
   joystick_init();
   start_fpga_program();
-  fprintf(stderr, "Starting application...");
+  fprintf(stderr, "Starting application...\n");
   sleep(INITIAL_DELAY);
   gui_init();
 }
