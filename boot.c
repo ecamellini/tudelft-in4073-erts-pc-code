@@ -19,7 +19,7 @@
 #define FINAL_DELAY 1 //Seconds
 
 #define UPLOAD_SUCCESS_STRING "\b\b\b\bDone!\n"
-#define UPLOAD_SCRIPT "./fpga_upload"
+#define UPLOAD_SCRIPT "./fpga_upload 2>&1" //Script, with stderr redir to stdout
 
 
 /*__Author: Eric Camellini__
@@ -36,7 +36,7 @@ bool fpga_upload(){
     exit(1);
   }
 
-  while (fgets(line, sizeof(line)-1, fp) != NULL) {
+  while (fgets(line, sizeof(line), fp) != NULL) {
     printf("%s", line);
     if(strcmp(line, UPLOAD_SUCCESS_STRING) == 0){
       success = true;
