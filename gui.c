@@ -106,7 +106,7 @@ void print_status(){
   mvwprintw(win_status,0,0,"Lift tot: %u, Roll tot: %d, Pitch tot: %d, Yaw tot: %d\n\r",tot_lift, tot_roll, tot_pitch, tot_yaw);
 	mvwprintw(win_status,1,0,"Lift: %u, Roll: %d, Pitch: %d, Yaw: %d\n\r",lift, roll, pitch, yaw);
 	mvwprintw(win_status,2,0,"Lift trim: %u, Roll trim: %d, Pitch trim: %d, Yaw trim: %d\n\r", lift_trim, roll_trim, pitch_trim, yaw_trim);
-	mvwprintw(win_status,3,0,"p: %d, p1: %d, p1: %d\n\r",p,p1,p2);
+	mvwprintw(win_status,3,0,"p: %d, p1: %d, p2: %d\n\r",p,p1,p2);
 	mvwprintw(win_status,4,0,"Mode: %d\n\r", mode);
 
   //Connection info

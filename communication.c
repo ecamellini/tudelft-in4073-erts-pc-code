@@ -192,7 +192,7 @@ void *read_payload(int type){
 	switch (type) {
 
 		case MESSAGE_LOG_SENSORS:
-			for(i=0; i < size; i = i+4) { //WRITE IN BIG ENDIAN
+			for(i=0; i < size; i = i+4) { //READ IN LITTLE ENDIAN
 				payload[i + 3] = fpga_getchar();
 				payload[i + 2] = fpga_getchar();
 				payload[i + 1] = fpga_getchar();
@@ -201,13 +201,13 @@ void *read_payload(int type){
 		break;
 
 		case MESSAGE_TELEMETRY:
-			for(i=0; i < 12; i = i+4) { //WRITE IN BIG ENDIAN
+			for(i=0; i < 12; i = i+4) { //READ IN LITTLE ENDIAN
 				payload[i + 3] = fpga_getchar();
 				payload[i + 2] = fpga_getchar();
 				payload[i + 1] = fpga_getchar();
 				payload[i + 0] = fpga_getchar();
 			}
-			for(i=12; i < size; i = i+2) { //WRITE IN BIG ENDIAN
+			for(i=12; i < size; i = i+2) { //READ IN LITTLE ENDIAN
 				payload[i+1] = fpga_getchar();
 				payload[i] = fpga_getchar();
 			}
