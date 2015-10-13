@@ -11,4 +11,5 @@
 #define FULL_CONTROL_MODE 5
 #define EXIT_MODE 7 //Exit state on the FPGA
 
+#define DEBUG 1
 #endif
