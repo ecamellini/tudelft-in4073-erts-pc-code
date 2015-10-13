@@ -11,7 +11,7 @@
 #define LOG_SENSORS_PATH "logs/log_sensors.csv"
 #define LOG_CONSOLE_PATH "logs/log_console.txt"
 #define LOG_HEX_PATH "logs/log_hex.txt"
-#define LOG_TELEMETRY_LINE "logs/log_telemetry.csv"
+#define LOG_TELEMETRY_PATH "logs/log_telemetry.csv"
 
 FILE *log_sensors;
 FILE *log_console;
