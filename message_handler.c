@@ -75,12 +75,15 @@ void handle_message(Message *m){
 			log_sensors_line((PayloadLogSensors *) m->payload);
 			break;
 
+		case MESSAGE_LOG_TELEMETRY:
+			log_telemetry_line((PayloadLogTelemetry *) m->payload);
+
 		case MESSAGE_DEBUG:
 		  str = ((char *) m->payload);
 			print_scroll(str, CYAN_BLACK);
 
 		default:
 			//print_scroll("Received message of type %d, handler undefined.", m->type);
-			break; 
+			break;
 	}
 }
