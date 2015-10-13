@@ -21,6 +21,9 @@ FILE *log_telemetry;
 int bytes = 0;
 #define BYTES_PER_LINE 30
 
+int log_telemetry_index = 0;
+
+
 /*__Author: Eric Camellini__
 Initializes the log files. */
 void init_logger(){
@@ -67,7 +70,7 @@ void log_sensors_line(PayloadLogSensors *p){
 /*__Author: Eric Camellini__
 Writes a telemetry log line in the respective log file. */
 void log_telemetry_line(PayloadLogTelemetry *p){
-  //print_scroll("Printing sensors log line.", GREEN_BLACK);
+  print_scroll("Printing telemetry log line number %d.", GREEN_BLACK, log_telemetry_index);
   fprintf(log_telemetry, "%d,", p->timestamp);
   fprintf(log_telemetry, "%d,", p->mode);
   fprintf(log_telemetry, "%d,", p->rec_lift);
@@ -78,6 +81,7 @@ void log_telemetry_line(PayloadLogTelemetry *p){
   fprintf(log_telemetry, "%d,", p->ae2);
   fprintf(log_telemetry, "%d,", p->ae3);
   fprintf(log_telemetry, "%d\n", p->ae4);
+  log_telemetry_index++;
 }
 
 /*__Author: Eric Camellini__
