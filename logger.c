@@ -11,12 +11,17 @@
 #define LOG_SENSORS_PATH "logs/log_sensors.csv"
 #define LOG_CONSOLE_PATH "logs/log_console.txt"
 #define LOG_HEX_PATH "logs/log_hex.txt"
+#define LOG_TELEMETRY_PATH "logs/log_telemetry.csv"
 
 FILE *log_sensors;
 FILE *log_console;
 FILE *log_hex;
+FILE *log_telemetry;
 
 int log_sensors_index = 0;
+
+int log_telemetry_index = 0;
+
 
 /*__Author: Eric Camellini__
 Initializes the log files. */
@@ -33,6 +38,10 @@ void init_logger(){
   log_hex = fopen(LOG_HEX_PATH,"w+");
   if(log_hex == NULL){
     print_scroll("Error opening hex log file.", YELLOW_BLACK);
+  }
+  log_telemetry = fopen(LOG_TELEMETRY_PATH,"w+");
+  if(log_telemetry == NULL){
+    print_scroll("Error opening telemetry log file.", YELLOW_BLACK);
   }
 }
 
@@ -59,6 +68,23 @@ void log_sensors_line(PayloadLogSensors *p){
 
 
 /*__Author: Eric Camellini__
+Writes a telemetry log line in the respective log file. */
+void log_telemetry_line(PayloadLogTelemetry *p){
+  print_scroll("Printing telemetry log line number %d.", GREEN_BLACK, log_telemetry_index);
+  fprintf(log_telemetry, "%d,", p->timestamp);
+  fprintf(log_telemetry, "%d,", p->mode);
+  fprintf(log_telemetry, "%d,", p->rec_lift);
+  fprintf(log_telemetry, "%d,", p->rec_roll);
+  fprintf(log_telemetry, "%d,", p->rec_pitch);
+  fprintf(log_telemetry, "%d,", p->rec_yaw);
+  fprintf(log_telemetry, "%d,", p->ae1);
+  fprintf(log_telemetry, "%d,", p->ae2);
+  fprintf(log_telemetry, "%d,", p->ae3);
+  fprintf(log_telemetry, "%d\n", p->ae4);
+  log_telemetry_index++;
+}
+
+/*__Author: Eric Camellini__
 Writes a console log line in the respective file.*/
 void log_console_line(char *str){
   fprintf(log_console, "%s\n",str);
@@ -78,4 +104,5 @@ void exit_logger(){
   fclose(log_sensors);
   fclose(log_console);
   fclose(log_hex);
+  fclose(log_telemetry);
 }

@@ -76,6 +76,9 @@ void handle_message(Message *m){
 			log_sensors_line((PayloadLogSensors *) m->payload);
 			break;
 
+		case MESSAGE_LOG_TELEMETRY:
+			log_telemetry_line((PayloadLogTelemetry *) m->payload);
+
 		case MESSAGE_DEBUG:
 			if(DEBUG){
 		  	str = ((char *) m->payload);

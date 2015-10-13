@@ -18,7 +18,8 @@ int payload_size[MESSAGE_TYPES + 1] = {0 /*nothing*/,
 																			 PAYLOAD_ACK_SIZE,
 																			 PAYLOAD_START_LOG_SIZE,
 																		   PAYLOAD_REQUEST_LOG_SIZE,
-																		 	 PAYLOAD_LOG_SENSORS_SIZE};
+																		 	 PAYLOAD_LOG_SENSORS_SIZE,
+																		 	 PAYLOAD_LOG_TELEMETRY_SIZE};
 
 
 /*__Author: Eric Camellini__

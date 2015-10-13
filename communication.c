@@ -198,6 +198,18 @@ void *read_payload(int type){
 			}
 		break;
 
+		case MESSAGE_LOG_TELEMETRY:
+			payload[3] = fpga_getchar();
+			payload[2] = fpga_getchar();
+			payload[1] = fpga_getchar();
+			payload[0] = fpga_getchar();
+			payload[5] = fpga_getchar();
+			payload[4] = fpga_getchar();
+			for(i=6; i < size; i++) {
+				payload[i] = fpga_getchar();
+			}
+		break;
+
 		case MESSAGE_TELEMETRY:
 			for(i=0; i < 12; i = i+4) { //READ IN LITTLE ENDIAN
 				payload[i + 3] = fpga_getchar();
