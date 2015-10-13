@@ -5,7 +5,7 @@
 
 #define SEPARATOR "M"
 
-#define MESSAGE_TYPES 9
+#define MESSAGE_TYPES 10
 
 #define MESSAGE_CONTROL 1
 #define MESSAGE_MODE 2
@@ -80,11 +80,11 @@ typedef struct {
 #define PAYLOAD_LOG_TELEMETRY_SIZE 14
 typedef struct {
   uint32_t timestamp;
-  int8_t mode;
   uint16_t rec_lift;
   int8_t rec_roll;
   int8_t rec_pitch;
   int8_t rec_yaw;
+  int8_t mode;
   int8_t ae1;
   int8_t ae2;
   int8_t ae3;

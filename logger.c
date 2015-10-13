@@ -71,12 +71,12 @@ void log_telemetry_line(PayloadLogTelemetry *p){
   fprintf(log_telemetry, "%d,", p->timestamp);
   fprintf(log_telemetry, "%d,", p->mode);
   fprintf(log_telemetry, "%d,", p->rec_lift);
-  fprintf(log_telemetry, "%d,", p->rec_yaw);
+  fprintf(log_telemetry, "%d,", p->rec_roll);
   fprintf(log_telemetry, "%d,", p->rec_pitch);
   fprintf(log_telemetry, "%d,", p->rec_yaw);
-  fprintf(log_telemetry, "%d\n", p->ae1);
-  fprintf(log_telemetry, "%d\n", p->ae2);
-  fprintf(log_telemetry, "%d\n", p->ae3);
+  fprintf(log_telemetry, "%d,", p->ae1);
+  fprintf(log_telemetry, "%d,", p->ae2);
+  fprintf(log_telemetry, "%d,", p->ae3);
   fprintf(log_telemetry, "%d\n", p->ae4);
 }
 

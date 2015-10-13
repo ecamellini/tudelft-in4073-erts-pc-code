@@ -205,10 +205,9 @@ void *read_payload(int type){
 			payload[2] = fpga_getchar();
 			payload[1] = fpga_getchar();
 			payload[0] = fpga_getchar();
-			payload[4] = fpga_getchar();
-			payload[6] = fpga_getchar();
 			payload[5] = fpga_getchar();
-			for(i=7; i < size; i++) {
+			payload[4] = fpga_getchar();
+			for(i=6; i < size; i++) {
 				payload[i] = fpga_getchar();
 			}
 		break;
