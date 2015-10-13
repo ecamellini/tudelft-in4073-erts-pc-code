@@ -17,13 +17,14 @@
 #include "boot.h"
 #include "timer.h"
 #include "main.h"
+#include "logger.h"
 
 
 /*__Author: Eric Camellini__
 Main scheduler, runs the mainloop and calls the timed actions. */
 int main(int argc, char** argv){
 
-	char c;
+	unsigned char c;
 	Message *m;
 
 	struct timeval t_command_period, t_ack_period, t_no_connection_time, t_loop_time;
@@ -39,8 +40,14 @@ int main(int argc, char** argv){
 		start_timer(&t_loop_time);
 
 		if(fpga_connected){
-			if ((c = fpga_getchar_nb()) != -1) {
-				if(strcmp(&c,SEPARATOR) == 0){ //New incoming message
+			if (fpga_getchar_nb(&c)) {
+				//log the hex message, newline for new message
+				if(c == SEPARATOR){
+					fprintf(log_hex, "\n");
+				}
+				fprintf(log_hex, "%02x:",c);
+
+				if(c == SEPARATOR){ //New incoming message
 					start_timer(&t_no_connection_time);
 					if((m = receive_message())){
 						handle_message(m);
@@ -49,6 +56,7 @@ int main(int argc, char** argv){
 						print_scroll("Checksum mismatch, message discarded.", YELLOW_BLACK);
 					}
 				}
+
 			}
 		}
 
