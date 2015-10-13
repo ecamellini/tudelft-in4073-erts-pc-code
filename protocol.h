@@ -44,11 +44,13 @@ typedef struct {
   uint8_t mode;
 } PayloadMode;
 
-#define PAYLOAD_PARAM_SIZE 6
+#define PAYLOAD_PARAM_SIZE 10
 typedef struct {
   uint16_t p;
   uint16_t p1;
   uint16_t p2;
+  uint16_t c1;
+  uint16_t c2;
 } PayloadParam;
 
 //Messages to receive
@@ -95,6 +97,6 @@ Message *new_message(uint8_t type, void *payload);
 unsigned char calculate_checksum(Message *m);
 PayloadControl *new_payload_control(uint16_t lift, int8_t roll, int8_t pitch, int8_t yaw);
 PayloadMode *new_payload_mode(uint8_t mode);
-PayloadParam *new_payload_param(uint16_t p, uint16_t p1, uint16_t p2);
+PayloadParam *new_payload_param(uint16_t p, uint16_t p1, uint16_t p2, uint16_t c1, uint16_t c2);
 
 #endif

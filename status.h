@@ -34,6 +34,8 @@ extern int8_t yaw_trim;
 extern uint16_t p;
 extern uint16_t p1;
 extern uint16_t p2;
+extern uint16_t c1;
+extern uint16_t c2;
 
 extern int mode;
 
@@ -66,6 +68,8 @@ extern uint16_t ae4;
 #define P_INIT 50
 #define P1_INIT 50
 #define P2_INIT 50
+#define C1_INIT 50
+#define C2_INIT 50
 
 void load_status();
 void save_status();
