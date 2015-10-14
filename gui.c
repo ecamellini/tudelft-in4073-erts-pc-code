@@ -21,6 +21,7 @@ WINDOW *win_status;
 int win_x;
 int win_y;
 
+const char* fpga_states[] = {"Safe mode", "Panic mode", "Manual mode", "Calibration mode", "Yaw control mode", "Full control mode", "Exit mode"};
 
 /*__Author: Eric Camellini__
 Initializes the GUI. */
@@ -114,7 +115,7 @@ void print_status(){
 	mvwprintw(win_status,7,0,"Joystick Connected: %s\n\r", joystick_connected ? "Yes" : "No");
 
   //Fpga telemetry data
-  mvwprintw(win_status,9,0,"Fpga state: %d\n\r", fpga_state);
+  mvwprintw(win_status,9,0,"Fpga state: %d (%s)\n\r", fpga_state, fpga_states[fpga_state]);
   mvwprintw(win_status,10,0,"Avg loop time: %d us, Max loop time: %d us\n\r", avg_control_loop_time, max_control_loop_time);
   mvwprintw(win_status,11,0,"Avg system response: %d us, Max system response: %d us\n\r", avg_system_response, max_system_response); //To Do
   mvwprintw(win_status,12,0,"Roll response: %d\n\r", roll_response);
