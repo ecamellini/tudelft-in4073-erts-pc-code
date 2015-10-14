@@ -68,8 +68,8 @@ extern uint16_t ae4;
 #define P_INIT 50
 #define P1_INIT 50
 #define P2_INIT 50
-#define C1_INIT 50
-#define C2_INIT 50
+#define C1_INIT 100
+#define C2_INIT 10000
 
 void load_status();
 void save_status();
