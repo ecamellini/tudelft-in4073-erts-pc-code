@@ -29,6 +29,7 @@ void init_program(){
   fprintf(stderr, "Starting application...");
   sleep(INITIAL_DELAY);
   gui_init();
+  send_params();
 }
 
 /*__Author: Eric Camellini__
