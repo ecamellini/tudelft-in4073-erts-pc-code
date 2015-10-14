@@ -82,6 +82,7 @@ void init_program(){
   printf("Starting application...\n");
   sleep(INITIAL_DELAY);
   gui_init();
+  send_params();
 }
 
 /*__Author: Eric Camellini__

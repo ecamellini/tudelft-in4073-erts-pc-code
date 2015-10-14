@@ -45,11 +45,13 @@ PayloadMode *new_payload_mode(uint8_t mode){
 
 /*__Author: Eric Camellini__
 Creates a new PayloadParam structure and returns a pointer to it.*/
-PayloadParam *new_payload_param(uint16_t p, uint16_t p1, uint16_t p2){
+PayloadParam *new_payload_param(uint16_t p, uint16_t p1, uint16_t p2, uint16_t c1, uint16_t c2){
 	PayloadParam *m = (PayloadParam *) malloc(sizeof(PayloadParam));
 	m->p = p;
 	m->p1 = p1;
 	m->p2 = p2;
+	m->c1 = c1;
+	m->c2 = c2;
 	return m;
 }
 

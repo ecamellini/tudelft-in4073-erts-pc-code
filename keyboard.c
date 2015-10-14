@@ -152,6 +152,27 @@ void handle_keyboard_input(int ch){
       send_params();
       break;
 
+    //Params extension
+    case 'y':
+      c1 = param_up(c1);
+      send_params();
+      break;
+
+    case 'h':
+      c1 = param_down(c1);
+      send_params();
+      break;
+
+    case 't':
+      c2 = param_up(c2);
+      send_params();
+      break;
+
+    case 'g':
+      c2 = param_down(c2);
+      send_params();
+      break;
+      
     /*
     case 't':
       //Testing button:
