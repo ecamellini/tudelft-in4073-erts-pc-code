@@ -78,6 +78,7 @@ void handle_message(Message *m){
 
 		case MESSAGE_LOG_TELEMETRY:
 			log_telemetry_line((PayloadLogTelemetry *) m->payload);
+			break;
 
 		case MESSAGE_DEBUG:
 			if(DEBUG){

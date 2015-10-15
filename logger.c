@@ -55,7 +55,7 @@ float fixed_to_float(int fp, int precision){
 /*__Author: Eric Camellini__
 Writes a sensor log line in the respective log file. */
 void log_sensors_line(PayloadLogSensors *p){
-  print_scroll("Printing sensors log line number %d.", GREEN_BLACK, log_sensors_index);
+  //print_scroll("Printing sensors log line number %d.", GREEN_BLACK, log_sensors_index);
   fprintf(log_sensors, "%d,", p->timestamp);
   fprintf(log_sensors, "%d,", p->s1);
   fprintf(log_sensors, "%d,", p->s2);
@@ -70,7 +70,7 @@ void log_sensors_line(PayloadLogSensors *p){
 /*__Author: Eric Camellini__
 Writes a telemetry log line in the respective log file. */
 void log_telemetry_line(PayloadLogTelemetry *p){
-  print_scroll("Printing telemetry log line number %d.", GREEN_BLACK, log_telemetry_index);
+  //print_scroll("Printing telemetry log line number %d.", GREEN_BLACK, log_telemetry_index);
   fprintf(log_telemetry, "%d,", p->timestamp);
   fprintf(log_telemetry, "%d,", p->mode);
   fprintf(log_telemetry, "%d,", p->rec_lift);
