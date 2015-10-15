@@ -5,7 +5,7 @@
 
 #define SEPARATOR 'M'
 
-#define MESSAGE_TYPES 9
+#define MESSAGE_TYPES 10
 
 #define MESSAGE_CONTROL 1
 #define MESSAGE_MODE 2
@@ -16,6 +16,7 @@
 #define MESSAGE_START_LOG 7
 #define MESSAGE_REQUEST_LOG 8
 #define MESSAGE_LOG_SENSORS 9
+#define MESSAGE_LOG_TELEMETRY 10
 //define message types...
 
 #define ACK_TIMEOUT 100 //milliseconds
@@ -44,11 +45,13 @@ typedef struct {
   uint8_t mode;
 } PayloadMode;
 
-#define PAYLOAD_PARAM_SIZE 6
+#define PAYLOAD_PARAM_SIZE 10
 typedef struct {
   uint16_t p;
   uint16_t p1;
   uint16_t p2;
+  uint16_t c1;
+  uint16_t c2;
 } PayloadParam;
 
 //Messages to receive
@@ -76,6 +79,20 @@ typedef struct {
   int32_t s6;
 } PayloadLogSensors;
 
+#define PAYLOAD_LOG_TELEMETRY_SIZE 14
+typedef struct {
+  uint32_t timestamp;
+  uint16_t rec_lift;
+  int8_t rec_roll;
+  int8_t rec_pitch;
+  int8_t rec_yaw;
+  int8_t mode;
+  int8_t ae1;
+  int8_t ae2;
+  int8_t ae3;
+  int8_t ae4;
+} PayloadLogTelemetry;
+
 #define PAYLOAD_TELEMETRY_SIZE 26
 typedef struct {
   unsigned int avg_loop_time;
@@ -95,6 +112,6 @@ Message *new_message(uint8_t type, void *payload);
 unsigned char calculate_checksum(Message *m);
 PayloadControl *new_payload_control(uint16_t lift, int8_t roll, int8_t pitch, int8_t yaw);
 PayloadMode *new_payload_mode(uint8_t mode);
-PayloadParam *new_payload_param(uint16_t p, uint16_t p1, uint16_t p2);
+PayloadParam *new_payload_param(uint16_t p, uint16_t p1, uint16_t p2, uint16_t c1, uint16_t c2);
 
 #endif

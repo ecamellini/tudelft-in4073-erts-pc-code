@@ -1,5 +1,7 @@
-/.cproject
-.project
-file.txt
+**/*.o
+/logs/*
+/file.txt
 /pc
-/*.o
+/.project
+/.cproject
+/saved_status.csv

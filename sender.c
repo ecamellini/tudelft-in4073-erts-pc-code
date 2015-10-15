@@ -17,7 +17,7 @@ int8_t tot_yaw = 0;
 /*__Author: Eric Camellini__
 Sends a message with the current p, p1, p2 control paramters. */
 void send_params(){
-	PayloadParam *payload = new_payload_param(p, p1, p2);
+	PayloadParam *payload = new_payload_param(p, p1, p2, c1, c2);
 	Message *m = new_message(MESSAGE_PARAM, payload);
 	//dump_msg(m);
 	send_message(m, ACK);
