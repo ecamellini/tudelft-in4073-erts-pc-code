@@ -95,7 +95,7 @@ void handle_joystick(){
       }
 
       if(button[B_FIRE]){
-        end_program();
+        end_program(false);
       }
     }
 

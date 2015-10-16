@@ -68,7 +68,7 @@ int main(int argc, char** argv){
 		if(CONNECTION_TIMEOUT != 0) { //SET TO 0 TO DISABLE
 			if((timer_value_ms(&t_no_connection_time) > CONNECTION_TIMEOUT) && fpga_connected){
 				print_scroll("Connection lost...", RED_BLACK);
-				end_program();
+				end_program(true);
 			}
 		}
 
@@ -91,5 +91,5 @@ int main(int argc, char** argv){
 		update_response_time(&t_loop_time);
 	}
 
-	end_program();
+	end_program(true);
 }

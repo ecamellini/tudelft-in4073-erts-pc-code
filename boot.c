@@ -7,6 +7,7 @@
 #include <unistd.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdbool.h>
 #include "joystick_handler.h"
 #include "communication.h"
 #include "gui.h"
@@ -95,26 +96,33 @@ void init_program(){
   send_params();
 }
 
+void exit_program(){
+  print_scroll("Terminating QR program...", RED_BLACK);
+  int i;
+  for(i = 0; i < EXIT_SENDS; i++){
+    change_mode(EXIT_MODE);
+    sleep(EXIT_RESEND_DELAY);
+  }
+  sleep(FINAL_DELAY);
+  print_scroll("Program terminated, press a key to exit.", RED_BLACK);
+  gui_exit();
+  close_fpga();
+  close_joystick();
+  exit_logger();
+  save_status();
+  exit(0);
+}
+
+
 /*__Author: Eric Camellini__
 This function calls all the operations
 that must be performed at program exit, after setting the
 QR in safe mode. */
-void end_program(){
-  if(fpga_state == SAFE_MODE){
-    print_scroll("Terminating QR program...", RED_BLACK);
-    int i;
-    for(i = 0; i < EXIT_SENDS; i++){
-      change_mode(EXIT_MODE);
-      sleep(EXIT_RESEND_DELAY);
-    }
-    sleep(FINAL_DELAY);
-  	print_scroll("Program terminated, press a key to exit.", RED_BLACK);
-  	gui_exit();
-  	close_fpga();
-    close_joystick();
-    exit_logger();
-    save_status();
-  	exit(0);
+void end_program(bool conn_lost){
+  if(conn_lost){
+    exit_program();
+  }else if(fpga_state == SAFE_MODE){
+    exit_program();
   }else{
     print_scroll("Go to safe mode before terminating the program.\n", RED_BLACK);
   }

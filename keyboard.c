@@ -36,7 +36,7 @@ void handle_keyboard_input(int ch){
     //ESC OR ARROWS
     case ESC:
     if(getch() != IS_ARROW){
-      end_program();
+      end_program(false);
     } else switch(getch()){
 
       //ARROWS
@@ -172,7 +172,7 @@ void handle_keyboard_input(int ch){
       c2 = param_down(c2);
       send_params();
       break;
-      
+
     /*
     case 't':
       //Testing button:
