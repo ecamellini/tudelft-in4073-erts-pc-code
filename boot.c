@@ -69,13 +69,15 @@ void init_program(){
   printf("QR program started.\n");
   //Open joystick communication, check neutral position
   joystick_init();
+  /*
   if(joystick_connected){
     handle_joystick();
     if(!joystick_neutral){
       printf("Joystick position must be neutral at program startup: program terminated.\n");
-      exit(0);
+      printf("%d, %d, %d, %d\n", lift, roll, pitch, yaw);
     }
   }
+  */
   load_status(); //Restore saved control parameters
   init_logger();
   //start_fpga_program();
