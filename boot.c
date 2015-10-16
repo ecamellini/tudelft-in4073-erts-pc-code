@@ -19,6 +19,7 @@
 #define FINAL_DELAY 1 //Seconds
 #define EXIT_SENDS 3
 #define EXIT_RESEND_DELAY 0.1
+#define JOYSTICK_INITIAL_CHECKS 10
 
 #define UPLOAD_SUCCESS_STRING "Done!"
 #define UPLOAD_SCRIPT "./fpga_upload 2>&1" //Script, with stderr redir to stdout
@@ -69,15 +70,22 @@ void init_program(){
   printf("QR program started.\n");
   //Open joystick communication, check neutral position
   joystick_init();
-  /*
+
   if(joystick_connected){
-    handle_joystick();
-    if(!joystick_neutral){
-      printf("Joystick position must be neutral at program startup: program terminated.\n");
+    int i = JOYSTICK_INITIAL_CHECKS;
+    while(i != 0){
+      handle_joystick();
+      i--;
+    }
+    while(!joystick_neutral){
+      printf("Joystick position must be neutral at program startup.\n");
+      printf("Put joystick in neutral position, press ENTER to retry or CRTL^C to exit...\n");
       printf("%d, %d, %d, %d\n", lift, roll, pitch, yaw);
+      getchar();
+      handle_joystick();
     }
   }
-  */
+
   load_status(); //Restore saved control parameters
   init_logger();
   //start_fpga_program();
