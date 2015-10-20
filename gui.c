@@ -117,11 +117,12 @@ void print_status(){
   //Fpga telemetry data
   mvwprintw(win_status,9,0,"Fpga state: %d (%s)\n\r", fpga_state, fpga_states[fpga_state]);
   mvwprintw(win_status,10,0,"Avg loop time: %d us, Max loop time: %d us\n\r", avg_control_loop_time, max_control_loop_time);
-  mvwprintw(win_status,11,0,"Avg system response: %d us, Max system response: %d us\n\r", avg_system_response, max_system_response); //To Do
-  mvwprintw(win_status,12,0,"Roll response: %d\n\r", roll_response);
-  mvwprintw(win_status,13,0,"Pitch response: %d\n\r", pitch_response);
-  mvwprintw(win_status,14,0,"Yaw response: %d\n\r", yaw_response);
-  mvwprintw(win_status,15,0,"ae1: %d, ae2: %d, ae3: %d, ae4: %d\n\r", ae1, ae2, ae3, ae4);
+  mvwprintw(win_status,11,0,"Loop misses: %d us", loop_misses);
+  mvwprintw(win_status,12,0,"Avg system response: %d us, Max system response: %d us\n\r", avg_system_response, max_system_response); //To Do
+  mvwprintw(win_status,13,0,"Roll response: %d\n\r", roll_response);
+  mvwprintw(win_status,14,0,"Pitch response: %d\n\r", pitch_response);
+  mvwprintw(win_status,15,0,"Yaw response: %d\n\r", yaw_response);
+  mvwprintw(win_status,16,0,"ae1: %d, ae2: %d, ae3: %d, ae4: %d\n\r", ae1, ae2, ae3, ae4);
 	wrefresh(win_status);
 }
 
