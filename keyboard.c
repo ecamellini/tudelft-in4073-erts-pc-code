@@ -27,7 +27,7 @@ int mode = 0;
 
 
 /*__Author: Eric Camellini__
-Calls the handler for each supported key. */
+Handles a key press. */
 void handle_keyboard_input(int ch){
   switch(ch){
     case -1:

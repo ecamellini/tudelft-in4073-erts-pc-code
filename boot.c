@@ -96,6 +96,11 @@ void init_program(){
   send_params();
 }
 
+
+/*__Author: Eric Camellini__
+This function calls all the operations
+that must be performed at program exit, after setting the
+QR in safe mode. */
 void exit_program(){
   print_scroll("Terminating QR program...", RED_BLACK);
   int i;
@@ -115,9 +120,9 @@ void exit_program(){
 
 
 /*__Author: Eric Camellini__
-This function calls all the operations
-that must be performed at program exit, after setting the
-QR in safe mode. */
+This function calls the exit function if the QR is in safe
+mode. It is called when the user manually exits the program
+using the proper button. */
 void end_program(bool conn_lost){
   if(conn_lost){
     exit_program();

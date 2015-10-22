@@ -80,8 +80,9 @@ void update_scroll(){
 
 
 /*__Author: Eric Camellini__
-Prints the string pointed by *str to the scroll window, with the colors
-indicated by the color_pair_id (ids are defined in gui.h) */
+Prints the format string pointed by *str to the scroll window, with the colors
+indicated by the color_pair_id (ids are defined in gui.h). The remaining
+parameters are the ones for the formatting of the string. */
 void print_scroll(char *fmt, int color_pair_id, ...){
 
   va_list ap;

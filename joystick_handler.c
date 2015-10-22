@@ -53,10 +53,6 @@ Maps the lift readings from the joystick
 to the correct value to send to the QR */
 uint16_t lift_pre_process(int axis_value){
   return (-(axis_value/2 + 1) + N_16/4) >> LIFT_CUT;
-  /*if(x < 8000)
-    return 0.5*x;
-  else
-    return 1.5*(x - 8000) + 4000;*/
 }
 
 
