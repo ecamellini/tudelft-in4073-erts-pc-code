@@ -100,7 +100,7 @@ Reads a byte sent by the fpga over the RS232 channel in a blocking way,
 with a timeout. Returns -1 if no char is received before the timeout. */
 struct timeval t_start, current;
 double blocking_time;
-#define CHAR_TIMEOUT 100
+#define CHAR_TIMEOUT 200
 
 int fpga_getchar()
 {
