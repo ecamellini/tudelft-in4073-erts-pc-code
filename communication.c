@@ -217,7 +217,7 @@ void *read_payload(int type){
 				payload[i + 1] = fpga_getchar();
 				payload[i + 0] = fpga_getchar();
 			}
-			for(i=9; i < size; i = i+2) { //READ IN LITTLE ENDIAN
+			for(i=8; i < size; i = i+2) { //READ IN LITTLE ENDIAN
 				payload[i+1] = fpga_getchar();
 				payload[i] = fpga_getchar();
 			}
