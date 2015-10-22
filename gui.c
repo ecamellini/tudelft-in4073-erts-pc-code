@@ -21,7 +21,7 @@ WINDOW *win_status;
 int win_x;
 int win_y;
 
-const char* fpga_states[] = {"Safe mode", "Panic mode", "Manual mode", "Calibration mode", "Yaw control mode", "Full control mode", "Exit mode"};
+const char* fpga_states[] = {"Safe mode", "Panic mode", "Manual mode", "Calibration mode", "Yaw control mode", "Full control mode", "Send log mode", "Exit mode"};
 
 /*__Author: Eric Camellini__
 Initializes the GUI. */
