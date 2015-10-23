@@ -97,7 +97,8 @@ typedef struct {
 typedef struct {
   unsigned int avg_loop_time;
   unsigned int max_loop_time;
-  unsigned int state;
+  uint16_t state;
+  uint16_t loop_misses;
   uint16_t roll_response;
   uint16_t pitch_response;
   uint16_t yaw_response;

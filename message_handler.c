@@ -13,6 +13,7 @@
 
 int avg_control_loop_time = 0;
 int max_control_loop_time = 0;
+uint16_t loop_misses = 0;
 int16_t roll_response = 0;
 int16_t pitch_response = 0;
 int16_t yaw_response = 0;
@@ -35,6 +36,7 @@ void update_telemetry(PayloadTelemetry* payload){
 
 	avg_control_loop_time = payload->avg_loop_time;
 	max_control_loop_time =  payload->max_loop_time;
+	loop_misses = payload->loop_misses;
 	roll_response = payload->roll_response;
 	pitch_response = payload->pitch_response;
 	yaw_response = payload->yaw_response;
@@ -85,7 +87,7 @@ void handle_message(Message *m){
 		  	str = ((char *) m->payload);
 				print_scroll(str, CYAN_BLACK);
 			}
-			
+
 		default:
 			//print_scroll("Received message of type %d, handler undefined.", m->type);
 			break;

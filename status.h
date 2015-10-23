@@ -57,6 +57,7 @@ extern int avg_control_loop_time;
 extern int max_control_loop_time;
 extern int avg_system_response;
 extern int max_system_response;
+extern uint16_t loop_misses;
 extern int16_t roll_response;
 extern int16_t pitch_response;
 extern int16_t yaw_response;
