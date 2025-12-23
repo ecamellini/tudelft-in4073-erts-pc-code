@@ -1,6 +1,3 @@
-Please put your Host-PC application here.
+### TU Delft - IN4073 ERTS 2015 assignment
 
-
-
-Cheers, 
-Lab Assistants.
+PC code. For the QR code refer to: https://github.com/ecamellini/tudelft-in4073-erts-qr-code
